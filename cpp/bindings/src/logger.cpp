@@ -8,7 +8,7 @@ void add_logger(py::module_& parent)
 
     py::class_<qf::logger>(logger, "logger")
         .def_static("get", &qf::logger::get, py::return_value_policy::reference)
-        .def("set_level", &qf::logger::set_level)
+        .def("set_level", &qf::logger::set_level, py::arg("log_level"))
         .def("get_level", &qf::logger::get_level);
 
     py::enum_<qf::logger::level>(logger, "level")

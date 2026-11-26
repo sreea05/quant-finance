@@ -6,5 +6,5 @@
 void add_example(py::module_& parent)
 {
     py::module_ example = parent.def_submodule("example", "Example module");
-    example.def("scale_matrix", &example::scale_matrix);
+    example.def("scale_matrix", &example::scale_matrix, py::arg("mat"), py::arg("scale"));
 }
