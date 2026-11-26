@@ -9,65 +9,90 @@
 
 using qf::logger;
 
-TEST(logger, singleton_returns_same_instance)
+namespace
+{
+    /// Restores the logger singleton to its default state around every test.
+    class logger_test : public testing::Test
+    {
+      protected:
+        void SetUp() override
+        {
+            reset();
+        }
+
+        void TearDown() override
+        {
+            reset();
+        }
+
+      private:
+        static void reset()
+        {
+            logger::get().set_callback({});
+            logger::get().set_level(logger::level::OFF);
+        }
+    };
+} // namespace
+
+TEST_F(logger_test, singleton_returns_same_instance)
 {
     logger& a = logger::get();
     logger& b = logger::get();
     EXPECT_EQ(&a, &b);
 }
 
-TEST(logger, set_and_get_level_trace)
+TEST_F(logger_test, set_and_get_level_trace)
 {
     logger::get().set_level(logger::level::TRACE);
     EXPECT_EQ(logger::get().get_level(), logger::level::TRACE);
 }
 
-TEST(logger, set_and_get_level_debug)
+TEST_F(logger_test, set_and_get_level_debug)
 {
     logger::get().set_level(logger::level::DEBUG);
     EXPECT_EQ(logger::get().get_level(), logger::level::DEBUG);
 }
 
-TEST(logger, set_and_get_level_info)
+TEST_F(logger_test, set_and_get_level_info)
 {
     logger::get().set_level(logger::level::INFO);
     EXPECT_EQ(logger::get().get_level(), logger::level::INFO);
 }
 
-TEST(logger, set_and_get_level_warn)
+TEST_F(logger_test, set_and_get_level_warn)
 {
     logger::get().set_level(logger::level::WARN);
     EXPECT_EQ(logger::get().get_level(), logger::level::WARN);
 }
 
-TEST(logger, set_and_get_level_err)
+TEST_F(logger_test, set_and_get_level_err)
 {
     logger::get().set_level(logger::level::ERR);
     EXPECT_EQ(logger::get().get_level(), logger::level::ERR);
 }
 
-TEST(logger, set_and_get_level_critical)
+TEST_F(logger_test, set_and_get_level_critical)
 {
     logger::get().set_level(logger::level::CRITICAL);
     EXPECT_EQ(logger::get().get_level(), logger::level::CRITICAL);
 }
 
-TEST(logger, set_and_get_level_off)
+TEST_F(logger_test, set_and_get_level_off)
 {
+    logger::get().set_level(logger::level::INFO);
     logger::get().set_level(logger::level::OFF);
     EXPECT_EQ(logger::get().get_level(), logger::level::OFF);
 }
 
-TEST(logger, set_level_rejects_invalid_value)
+TEST_F(logger_test, set_level_rejects_invalid_value)
 {
     logger::get().set_level(logger::level::WARN);
     EXPECT_THROW(logger::get().set_level(static_cast<logger::level>(99)), std::invalid_argument);
     EXPECT_THROW(logger::get().set_level(static_cast<logger::level>(-1)), std::invalid_argument);
     EXPECT_EQ(logger::get().get_level(), logger::level::WARN);
-    logger::get().set_level(logger::level::OFF);
 }
 
-TEST(logger, log_methods_do_not_throw)
+TEST_F(logger_test, log_methods_do_not_throw)
 {
     for (const auto lvl : {logger::level::TRACE, logger::level::OFF})
     {
@@ -79,10 +104,9 @@ TEST(logger, log_methods_do_not_throw)
         EXPECT_NO_THROW(logger::get().error("error message"));
         EXPECT_NO_THROW(logger::get().critical("critical message"));
     }
-    logger::get().set_level(logger::level::OFF);
 }
 
-TEST(logger, each_log_method_emits_its_message)
+TEST_F(logger_test, each_log_method_emits_its_message)
 {
     logger::get().set_level(logger::level::TRACE);
 
@@ -106,10 +130,9 @@ TEST(logger, each_log_method_emits_its_message)
         const std::string output = testing::internal::GetCapturedStderr();
         EXPECT_NE(output.find(c.msg), std::string::npos) << "Message not found: " << c.msg;
     }
-    logger::get().set_level(logger::level::OFF);
 }
 
-TEST(logger, messages_below_active_level_are_suppressed)
+TEST_F(logger_test, messages_below_active_level_are_suppressed)
 {
     logger::get().set_level(logger::level::ERR);
     testing::internal::CaptureStderr();
@@ -118,10 +141,9 @@ TEST(logger, messages_below_active_level_are_suppressed)
     const std::string output = testing::internal::GetCapturedStderr();
     EXPECT_EQ(output.find("should not appear"), std::string::npos);
     EXPECT_EQ(output.find("also hidden"), std::string::npos);
-    logger::get().set_level(logger::level::OFF);
 }
 
-TEST(logger, only_messages_at_or_above_level_appear)
+TEST_F(logger_test, only_messages_at_or_above_level_appear)
 {
     logger::get().set_level(logger::level::WARN);
     testing::internal::CaptureStderr();
@@ -134,10 +156,9 @@ TEST(logger, only_messages_at_or_above_level_appear)
     EXPECT_EQ(output.find("hidden info"), std::string::npos);
     EXPECT_NE(output.find("visible warn"), std::string::npos);
     EXPECT_NE(output.find("visible error"), std::string::npos);
-    logger::get().set_level(logger::level::OFF);
 }
 
-TEST(logger, default_output_is_formatted_on_stderr)
+TEST_F(logger_test, default_output_is_formatted_on_stderr)
 {
     logger::get().set_level(logger::level::INFO);
     testing::internal::CaptureStderr();
@@ -145,10 +166,9 @@ TEST(logger, default_output_is_formatted_on_stderr)
     logger::get().flush();
     const std::string output = testing::internal::GetCapturedStderr();
     EXPECT_NE(output.find("[quant_finance] [info] to stderr"), std::string::npos) << output;
-    logger::get().set_level(logger::level::OFF);
 }
 
-TEST(logger, callback_receives_level_and_message_instead_of_stderr)
+TEST_F(logger_test, callback_receives_level_and_message_instead_of_stderr)
 {
     std::vector<std::pair<logger::level, std::string>> received;
     logger::get().set_callback(
@@ -168,9 +188,6 @@ TEST(logger, callback_receives_level_and_message_instead_of_stderr)
     logger::get().critical("c");
     const std::string output = testing::internal::GetCapturedStderr();
 
-    logger::get().set_callback({});
-    logger::get().set_level(logger::level::OFF);
-
     const std::vector<std::pair<logger::level, std::string>> expected = {
         {   logger::level::TRACE, "t"},
         {   logger::level::DEBUG, "d"},
@@ -183,7 +200,7 @@ TEST(logger, callback_receives_level_and_message_instead_of_stderr)
     EXPECT_TRUE(output.empty()) << output;
 }
 
-TEST(logger, callback_respects_active_level)
+TEST_F(logger_test, callback_respects_active_level)
 {
     std::vector<std::string> received;
     logger::get().set_callback(
@@ -195,12 +212,10 @@ TEST(logger, callback_respects_active_level)
     logger::get().set_level(logger::level::WARN);
     logger::get().info("hidden");
     logger::get().warn("shown");
-    logger::get().set_callback({});
-    logger::get().set_level(logger::level::OFF);
     EXPECT_EQ(received, std::vector<std::string> {"shown"});
 }
 
-TEST(logger, empty_callback_restores_stderr)
+TEST_F(logger_test, empty_callback_restores_stderr)
 {
     logger::get().set_callback(
         [](logger::level, const std::string&)
@@ -212,6 +227,5 @@ TEST(logger, empty_callback_restores_stderr)
     testing::internal::CaptureStderr();
     logger::get().info("back on stderr");
     const std::string output = testing::internal::GetCapturedStderr();
-    logger::get().set_level(logger::level::OFF);
     EXPECT_NE(output.find("back on stderr"), std::string::npos) << output;
 }
