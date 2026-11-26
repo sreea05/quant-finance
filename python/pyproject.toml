@@ -20,6 +20,7 @@ dev = [
     "gcovr==8.6",
     "mypy==1.19.1",
     "ninja==1.13.0",
+    "pre-commit==4.7.0",
     "pybind11==3.0.2",
     "pybind11-stubgen==3.0.0",
     "pytest==9.0.2",
