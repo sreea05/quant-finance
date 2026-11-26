@@ -36,14 +36,27 @@ A C++ quantitative finance library (`quant_finance`) exposed to Python via [pybi
 ```
 quant-finance/
 ├── justfile                    # Task runner — `just <recipe>` for all commands
-├── README.md
-├── hooks/
-│   └── pre-commit              # Git pre-commit hook (format + lint checks)
+├── README.md, CHANGELOG.md, CONTRIBUTING.md, SECURITY.md
+├── .pre-commit-config.yaml     # Git hooks (format + lint), installed by `just install`
+├── .github/
+│   ├── actions/setup/          # Shared CI setup: uv, just, vcpkg (pinned + cached)
+│   ├── workflows/
+│   │   ├── ci.yml              # Lint, test matrix, sanitizers
+│   │   ├── wheels.yml          # Wheels for all platforms; PyPI release on tags
+│   │   └── docs.yml            # Docs build; GitHub Pages deployment
+│   └── dependabot.yml
+├── docs/index.html             # Landing page of the published docs site
+├── tools/
+│   └── install-vcpkg.sh        # Install vcpkg at the pinned baseline
 │
 ├── cpp/                        # Standalone C++ project
-│   ├── CMakeLists.txt          # Root — project settings, vcpkg toolchain, subdirectories
-│   ├── CMakePresets.json       # Presets: release and debug (with coverage)
-│   ├── vcpkg.json              # C++ dependencies: eigen3, spdlog (+ gtest via "tests" feature)
+│   ├── CMakeLists.txt          # Root — version, options, vcpkg toolchain, subdirectories
+│   ├── CMakePresets.json       # Presets: release, debug (coverage), asan, tsan
+│   ├── vcpkg.json              # C++ dependencies (pinned baseline): eigen3, spdlog (+ gtest via "tests" feature)
+│   ├── .clang-format, .clang-tidy
+│   ├── cmake/
+│   │   ├── CompilerWarnings.cmake        # qf_warnings target
+│   │   └── quant_financeConfig.cmake.in  # Installed CMake package config
 │   ├── docs/
 │   │   ├── Doxyfile            # Doxygen configuration for C++ API docs
 │   │   └── WRITING_DOCS.md     # How to write Doxygen comments
@@ -53,49 +66,42 @@ quant-finance/
 │   ├── gdb/
 │   │   └── eigen_printers.py   # gdb pretty printers for Eigen types
 │   ├── lib/
-│   │   ├── CMakeLists.txt      # quant_finance static library
+│   │   ├── CMakeLists.txt      # quant_finance static library + install rules
 │   │   ├── inc/quant_finance/
-│   │   │   ├── example.hpp     # example::scale_matrix
+│   │   │   ├── example.hpp     # qf::example::scale_matrix
 │   │   │   ├── groups.hpp      # Doxygen group definitions
 │   │   │   ├── logger.hpp      # qf::logger (spdlog-backed singleton)
-│   │   │   └── math/types.hpp  # qf::math vector/matrix aliases
+│   │   │   ├── math/types.hpp  # qf::math vector/matrix aliases
+│   │   │   └── version.hpp.in  # Generated qf::version
 │   │   ├── src/
 │   │   │   ├── example.cpp
 │   │   │   └── logger.cpp
-│   │   └── tests/
-│   │       ├── CMakeLists.txt
-│   │       ├── unit/
-│   │       │   ├── CMakeLists.txt
-│   │       │   ├── test_example.cpp
-│   │       │   └── test_logger.cpp
-│   │       └── integration/
-│   │           ├── CMakeLists.txt
-│   │           └── test_example.cpp
-│   └── bindings/
-│       ├── CMakeLists.txt      # _core pybind11 module (finds Python + pybind11)
-│       ├── main.cpp            # PYBIND11_MODULE entry point
-│       ├── inc/                # One header per bound submodule
-│       └── src/                # root.cpp, example.cpp, logger.cpp
+│   │   └── tests/              # Google Test, run through CTest
+│   │       ├── unit/           # test_example.cpp, test_logger.cpp, test_version.cpp
+│   │       └── integration/    # test_example.cpp
+│   ├── bindings/
+│   │   ├── CMakeLists.txt      # _core pybind11 module + wheel install rules
+│   │   ├── main.cpp            # PYBIND11_MODULE entry point
+│   │   ├── inc/                # One header per bound submodule
+│   │   └── src/                # root.cpp, example.cpp, logger.cpp
+│   └── test_package/           # Downstream project used to test the installed package
 │
 └── python/                     # Python package (uv src layout)
-    ├── pyproject.toml          # scikit-build-core backend; cmake + ninja + pybind11 dev deps
+    ├── pyproject.toml          # scikit-build-core backend, dev tools, cibuildwheel config
     ├── ruff.toml               # Ruff linter / formatter configuration
     ├── mypy.ini                # Mypy strict type-checking configuration
     ├── docs/                   # Sphinx documentation source (Python API)
-    │   ├── conf.py
-    │   ├── index.rst
-    │   └── api.rst
     ├── src/
     │   └── quant_finance/
-    │       ├── __init__.py
+    │       ├── __init__.py     # Public API: __version__, example, logger
     │       ├── example.py      # Wrapper around _core.example
-    │       └── logger.py       # Wrapper around _core.logger
+    │       ├── logger.py       # Wrapper around _core.logger; logging bridge
+    │       ├── py.typed
+    │       └── _core/*.pyi     # Generated type stubs for the extension
     └── tests/
+        ├── conftest.py         # Fixtures (logger reset)
         ├── unit/
-        │   ├── test_logger.py
-        │   └── test_quant_finance.py        # Unit tests (individual functions)
         └── integration/
-            └── test_quant_finance.py        # Integration tests (module-level)
 ```
 
 ## Prerequisites
