@@ -7,6 +7,18 @@ void add_logger(py::module_& parent)
 {
     const py::module_ logger = parent.def_submodule("logger", "Logger");
 
+    // Register the enum before any function that uses it, so their signatures
+    // name the Python type rather than the raw C++ type.
+    py::enum_<qf::logger::level>(logger, "level")
+        .value("TRACE", qf::logger::level::TRACE)
+        .value("DEBUG", qf::logger::level::DEBUG)
+        .value("INFO", qf::logger::level::INFO)
+        .value("WARN", qf::logger::level::WARN)
+        .value("ERR", qf::logger::level::ERR)
+        .value("CRITICAL", qf::logger::level::CRITICAL)
+        .value("OFF", qf::logger::level::OFF)
+        .export_values();
+
     py::class_<qf::logger>(logger, "logger")
         .def_static("get", &qf::logger::get, py::return_value_policy::reference)
         .def("set_level", &qf::logger::set_level, py::arg("log_level"))
@@ -20,16 +32,6 @@ void add_logger(py::module_& parent)
         .def("warn", &qf::logger::warn, py::arg("msg"))
         .def("error", &qf::logger::error, py::arg("msg"))
         .def("critical", &qf::logger::critical, py::arg("msg"));
-
-    py::enum_<qf::logger::level>(logger, "level")
-        .value("TRACE", qf::logger::level::TRACE)
-        .value("DEBUG", qf::logger::level::DEBUG)
-        .value("INFO", qf::logger::level::INFO)
-        .value("WARN", qf::logger::level::WARN)
-        .value("ERR", qf::logger::level::ERR)
-        .value("CRITICAL", qf::logger::level::CRITICAL)
-        .value("OFF", qf::logger::level::OFF)
-        .export_values();
 
     // The C++ logger is a static that outlives the interpreter. Drop any Python
     // callback before finalisation so it is not destroyed without the GIL.
