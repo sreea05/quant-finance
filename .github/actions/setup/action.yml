@@ -1,0 +1,45 @@
+name: Set up toolchain
+description: Install uv, just and vcpkg (pinned baseline, cached binaries), then run `just install`.
+
+inputs:
+  python-version:
+    description: Python version for the uv-managed virtual environment
+    default: "3.13"
+  cache-key:
+    description: Extra key component for the vcpkg binary cache (e.g. compiler)
+    default: default
+
+runs:
+  using: composite
+  steps:
+    - name: Install uv
+      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      with:
+        python-version: ${{ inputs.python-version }}
+        enable-cache: true
+        cache-dependency-glob: python/uv.lock
+
+    - name: Install just
+      shell: bash
+      run: uv tool install rust-just==1.59.0
+
+    - name: Configure vcpkg paths
+      shell: bash
+      run: |
+        echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> "$GITHUB_ENV"
+        echo "VCPKG_DEFAULT_BINARY_CACHE=$RUNNER_TEMP/vcpkg-cache" >> "$GITHUB_ENV"
+        mkdir -p "$RUNNER_TEMP/vcpkg-cache"
+
+    - name: Cache vcpkg binaries
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/vcpkg-cache
+        key: vcpkg-${{ runner.os }}-${{ runner.arch }}-${{ inputs.cache-key }}-${{ hashFiles('cpp/vcpkg.json') }}
+
+    - name: Install vcpkg at the pinned baseline
+      shell: bash
+      run: tools/install-vcpkg.sh "$VCPKG_ROOT"
+
+    - name: Install dependencies
+      shell: bash
+      run: just install
