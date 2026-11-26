@@ -1,5 +1,6 @@
 line-length = 100
 target-version = "py312"
+src = ["src", "tests"]
 
 [lint]
 select = [
@@ -26,6 +27,7 @@ dummy-variable-rgx = "^_.*"
 
 [lint.isort]
 combine-as-imports = true
+known-first-party = ["quant_finance"]
 
 [format]
 quote-style = "double"
