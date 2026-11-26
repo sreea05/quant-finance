@@ -80,15 +80,18 @@ class Logger:
     active level are silently discarded by the C++ layer.  Only one instance
     exists per process; obtain it via :meth:`Logger.get`.
 
-    The class is not intended to be instantiated directly.
+    Calling ``Logger()`` directly raises :class:`TypeError`.
 
     Example::
         Logger.get().set_level(Level.INFO)
     """
 
     _instance: Logger | None = None
+    _token = object()
 
-    def __init__(self) -> None:
+    def __init__(self, _token: object = None) -> None:
+        if _token is not Logger._token:
+            raise TypeError("Logger is a singleton; use Logger.get() instead")
         self._logger = _logger.logger.get()
 
     @classmethod
@@ -102,7 +105,7 @@ class Logger:
         :rtype: Logger
         """
         if cls._instance is None:
-            cls._instance = cls()
+            cls._instance = cls(Logger._token)
         return cls._instance
 
     def set_level(self, level: Level) -> None:
