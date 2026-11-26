@@ -1,5 +1,7 @@
+#include <atomic>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -228,4 +230,46 @@ TEST_F(logger_test, empty_callback_restores_stderr)
     logger::get().info("back on stderr");
     const std::string output = testing::internal::GetCapturedStderr();
     EXPECT_NE(output.find("back on stderr"), std::string::npos) << output;
+}
+
+TEST_F(logger_test, concurrent_use_is_safe)
+{
+    constexpr int threads = 8;
+    constexpr int iterations = 500;
+    std::atomic<int> received {0};
+    logger::get().set_callback(
+        [&received](logger::level, const std::string&)
+        {
+            ++received;
+        }
+    );
+    logger::get().set_level(logger::level::TRACE);
+
+    std::vector<std::thread> workers;
+    workers.reserve(threads);
+    for (int t = 0; t < threads; ++t)
+    {
+        workers.emplace_back(
+            [t]
+            {
+                for (int i = 0; i < iterations; ++i)
+                {
+                    if (t == 0)
+                    {
+                        // One thread flips the level while the others read it and log.
+                        logger::get().set_level(i % 2 == 0 ? logger::level::TRACE : logger::level::INFO);
+                    }
+                    static_cast<void>(logger::get().get_level());
+                    logger::get().info("message");
+                }
+            }
+        );
+    }
+    for (auto& w : workers)
+    {
+        w.join();
+    }
+
+    // INFO is enabled at both levels the writer alternates between.
+    EXPECT_EQ(received.load(), threads * iterations);
 }
