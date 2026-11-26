@@ -1,6 +1,8 @@
 # quant-finance
 
 [![CI](https://github.com/sreea05/quant-finance/actions/workflows/ci.yml/badge.svg)](https://github.com/sreea05/quant-finance/actions/workflows/ci.yml)
+[![Wheels](https://github.com/sreea05/quant-finance/actions/workflows/wheels.yml/badge.svg)](https://github.com/sreea05/quant-finance/actions/workflows/wheels.yml)
+[![Docs](https://github.com/sreea05/quant-finance/actions/workflows/docs.yml/badge.svg)](https://github.com/sreea05/quant-finance/actions/workflows/docs.yml)
 
 A C++ quantitative finance library (`quant_finance`) exposed to Python via [pybind11](https://github.com/pybind/pybind11), built with [scikit-build-core](https://scikit-build-core.readthedocs.io) as the Python build backend and [vcpkg](https://vcpkg.io) for C++ package management.
 
@@ -29,6 +31,8 @@ A C++ quantitative finance library (`quant_finance`) exposed to Python via [pybi
     - [C++ API docs (Doxygen)](#c-api-docs-doxygen)
     - [Python API docs (Sphinx)](#python-api-docs-sphinx)
   - [Building the Python package](#building-the-python-package)
+  - [Supported platforms](#supported-platforms)
+  - [Using the C++ library](#using-the-c-library)
   - [CI/CD](#cicd)
   - [Usage](#usage)
   - [Recipe reference](#recipe-reference)
@@ -278,31 +282,66 @@ Output is written to `python/docs/build/` (git-ignored). Open `python/docs/build
 
 ## Building the Python package
 
-To produce a distributable `.whl` file, the package is built via [scikit-build-core](https://scikit-build-core.readthedocs.io). scikit-build-core invokes CMake internally, pointing at the `cpp/` source tree (configured in `pyproject.toml` via `cmake.source-dir = "../cpp"`), compiles the `_core` extension, and packages everything into a wheel.
+### Development wheel
+
+[scikit-build-core](https://scikit-build-core.readthedocs.io) invokes CMake on the `cpp/` tree (`cmake.source-dir = "../cpp"`), compiles `_core`, and packages it with the Python sources and type stubs, which are installed through CMake's `python` component.
 
 ```bash
-just py-build-pkg
+just py-build-pkg         # wheel for this machine's Python, into python/dist/
 ```
 
-The resulting wheel is written to `python/dist/` and can be installed anywhere with `pip install python/dist/quant_finance-*.whl`.
+### Release wheels
 
-> **Note**: The `--wheel` flag (used internally by `py-build-pkg`) is required because the C++ source tree lives outside `python/` (at `../cpp`). Building a wheel directly from the source tree works because the relative path resolves correctly, whereas an sdist-based build would fail since the sdist doesn't include the `cpp/` directory.
+[cibuildwheel](https://cibuildwheel.pypa.io) builds portable wheels (manylinux on Linux) and tests each one against the installed wheel:
 
-> **Build caching**: `pyproject.toml` sets `build-dir = "build/release"`, so scikit-build-core reuses a persistent build directory. The first `py-build-pkg` runs a full CMake build; subsequent runs are incremental and only recompile changed sources.
+```bash
+just py-build-wheels                      # all wheels for this platform, into wheelhouse/
+just py-build-wheels --only cp313-manylinux_x86_64
+```
+
+On Linux this needs Docker; vcpkg is installed inside the build container at the pinned baseline. On macOS and Windows, set `VCPKG_ROOT` first (e.g. `tools/install-vcpkg.sh ~/vcpkg`).
+
+> **Wheels only**: no source distribution (sdist) is published. The C++ sources live outside `python/`, so an sdist built from `python/` would not contain them. Install from a wheel, or build from a git checkout.
+
+## Supported platforms
+
+| Platform | Architectures | Wheels | Tested in CI |
+|----------|---------------|--------|--------------|
+| Linux (glibc 2.28+, manylinux_2_28) | x86_64, aarch64 | Yes | GCC and Clang, Python 3.12–3.14, sanitizers |
+| macOS 11+ | arm64, x86_64 | Yes | Wheel tests |
+| Windows | x64 | Yes | Wheel tests |
+
+Python: CPython 3.12, 3.13 and 3.14. C++: C++20 (GCC 12+, Clang 16+, MSVC 2022). musllinux, 32-bit and PyPy are not supported.
+
+## Using the C++ library
+
+The library can be installed and consumed as a CMake package:
+
+```bash
+cd cpp
+cmake --preset release && cmake --build --preset release
+cmake --install build/release --component dev --prefix /path/to/prefix
+```
+
+```cmake
+find_package(quant_finance 0 CONFIG REQUIRED)   # needs Eigen3 and spdlog findable too
+target_link_libraries(my_app PRIVATE quant_finance::quant_finance)
+```
+
+`cpp/test_package/` is a complete example (`just cpp-test-install` builds it against a fresh install).
 
 ## CI/CD
 
-A GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests. The pipeline:
+All workflows run on pull requests and pushes to `main`. Every action is pinned to a commit SHA, and Dependabot proposes updates after a 14-day cooldown.
 
-1. Installs all dependencies (uv, just, vcpkg)
-2. Checks C++ formatting (clang-format)
-3. Checks Python formatting and import order (ruff)
-4. Checks Python linting (ruff)
-5. Runs Python type checking (mypy)
-6. Builds the C++ library and bindings (debug + release)
-7. Runs C++ tests (release build)
-8. Runs C++ tests with coverage (debug build, enforces 100%)
-9. Runs Python tests with coverage (enforces 100%)
+- **`ci.yml`**:
+  - lint: uv lockfile, clang-format, ruff, mypy, clang-tidy, stub check
+  - test: GCC/Clang × Python 3.12–3.14, release tests, 100% coverage, installed CMake package check
+  - sanitizers: ASan+UBSan and TSan
+- **`wheels.yml`**: builds and tests wheels on Linux (x86_64, aarch64), macOS (arm64, x86_64) and Windows. Pushing a `vX.Y.Z` tag that matches the project version publishes them to PyPI (trusted publishing) and creates a GitHub release.
+- **`docs.yml`**: builds the C++ and Python docs (warnings are errors) and deploys them to GitHub Pages from `main`.
+
+vcpkg binary packages and uv downloads are cached between runs. The release process and one-time repository setup are described in [CONTRIBUTING.md](CONTRIBUTING.md#releasing).
 
 ## Usage
 
