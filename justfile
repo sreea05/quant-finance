@@ -140,6 +140,10 @@ cpp-format-check:
     "{{venv_bin}}/clang-format" --dry-run --Werror -style=file:{{cpp_dir}}/.clang-format \
         $(find {{cpp_dir}} -name '*.cpp' -o -name '*.hpp' | grep -v build | grep -v vcpkg_installed)
 
+# Run clang-tidy on all C++ sources (uses the release compile_commands.json)
+cpp-tidy: cpp-build-release
+    cd {{cpp_dir}} && "{{venv_bin}}/clang-tidy" -p build/release --quiet $(git ls-files '*.cpp')
+
 # ── Documentation ────────────────────────────────────────────────────────────
 
 # Generate C++ API documentation (output: cpp/docs/build/)
