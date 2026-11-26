@@ -6,13 +6,6 @@ add_library(quant_finance STATIC
 find_package(Eigen3 CONFIG REQUIRED)
 target_link_libraries(quant_finance PUBLIC Eigen3::Eigen)
 
-if(POLICY CMP0167)
-    cmake_policy(SET CMP0167 NEW)
-endif()
-
-find_package(Boost REQUIRED COMPONENTS math)
-target_link_libraries(quant_finance PRIVATE Boost::math)
-
 find_package(spdlog CONFIG REQUIRED)
 target_link_libraries(quant_finance PRIVATE spdlog::spdlog)
 

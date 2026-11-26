@@ -1,6 +1,5 @@
 {
   "dependencies": [
-    "boost-math",
     "eigen3",
     "gtest",
     "spdlog"
