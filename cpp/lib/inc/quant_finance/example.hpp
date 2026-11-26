@@ -22,5 +22,5 @@ namespace qf::example
      * @return      A new @ref qf::math::matrix whose elements equal those of @p mat
      *              multiplied by @p scale.
      */
-    qf::math::matrix scale_matrix(Eigen::Ref<const qf::math::matrix> mat, double scale);
+    qf::math::matrix scale_matrix(const Eigen::Ref<const qf::math::matrix>& mat, double scale);
 } // namespace qf::example
