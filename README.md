@@ -14,14 +14,16 @@ A C++ quantitative finance library (`quant_finance`) exposed to Python via [pybi
   - [Building](#building)
   - [Running tests](#running-tests)
     - [C++ tests (Google Test)](#c-tests-google-test)
+    - [Sanitizers](#sanitizers)
     - [Python tests (pytest)](#python-tests-pytest)
   - [Test coverage](#test-coverage)
     - [C++ coverage (gcovr)](#c-coverage-gcovr)
     - [Python coverage (pytest-cov)](#python-coverage-pytest-cov)
   - [Lint and format](#lint-and-format)
     - [Python (ruff)](#python-ruff)
-    - [C++ (clang-format)](#c-clang-format)
+    - [C++ (clang-format, clang-tidy, compiler warnings)](#c-clang-format-clang-tidy-compiler-warnings)
     - [Type checking (mypy)](#type-checking-mypy)
+    - [Type stubs](#type-stubs)
     - [Pre-commit hook](#pre-commit-hook)
   - [Documentation](#documentation)
     - [C++ API docs (Doxygen)](#c-api-docs-doxygen)
@@ -162,11 +164,23 @@ A custom `copy_core_binding` target copies the compiled `_core*.so` into `python
 
 ### C++ tests (Google Test)
 
+Tests are registered with CTest (labels `unit` and `integration`) and write JUnit reports to `cpp/build/<preset>/test-results/`.
+
 ```bash
 just cpp-test-release     # or just cpp-test-debug
 just cpp-test-unit-release       # unit tests only
 just cpp-test-integration-release # integration tests only
+just cpp-test-install     # install the library and build cpp/test_package against it
 ```
+
+### Sanitizers
+
+```bash
+just cpp-test-asan        # AddressSanitizer + UndefinedBehaviorSanitizer
+just cpp-test-tsan        # ThreadSanitizer
+```
+
+These build the C++ library and tests only (no Python bindings) with the `asan` / `tsan` presets.
 
 ### Python tests (pytest)
 
@@ -186,7 +200,7 @@ The `py-test-*` recipes depend on `cpp-build-*`, so the C++ extension is always 
 just cpp-test-coverage
 ```
 
-Builds with `--coverage` flags (debug CMake preset includes gcov instrumentation), runs all C++ tests, then produces an HTML report at `cpp/coverage/html/index.html` and a terminal summary. Fails if line, branch, or decision coverage is below 100%.
+Builds with `--coverage` flags (debug CMake preset includes gcov instrumentation), clears stale coverage data, runs all C++ tests, then produces an HTML report at `cpp/coverage/html/index.html` and a terminal summary. Fails if line, branch, or decision coverage is below 100%.
 
 ### Python coverage (pytest-cov)
 
@@ -207,12 +221,15 @@ just py-lint-fix         # auto-fix lint issues
 just py-lint-check       # check lint (CI)
 ```
 
-### C++ (clang-format)
+### C++ (clang-format, clang-tidy, compiler warnings)
 
 ```bash
 just cpp-format          # auto-format
 just cpp-format-check    # check formatting (CI)
+just cpp-tidy            # clang-tidy, findings are errors (CI)
 ```
+
+Strict warnings (`-Wall -Wextra -Wpedantic -Wconversion -Wshadow ...`, `/W4` on MSVC) apply to all first-party targets. The CMake presets turn them into errors (`QF_WARNINGS_AS_ERRORS=ON`); wheel builds do not, so a newer compiler cannot break installation.
 
 ### Type checking (mypy)
 
@@ -220,14 +237,21 @@ just cpp-format-check    # check formatting (CI)
 just py-typecheck        # strict type-checking on src/ and tests/
 ```
 
-Mypy is configured in `python/mypy.ini` with `strict = True`. The `quant_finance._core` C extension module is excluded from import checks since it is generated at build time.
+Mypy is configured in `python/mypy.ini` with `strict = True`, including the C++ boundary: the `quant_finance._core` extension has generated type stubs in `python/src/quant_finance/_core/`.
+
+### Type stubs
+
+```bash
+just py-stubs            # regenerate stubs after changing the bindings
+just py-stubs-check      # fail if committed stubs differ from the extension (CI)
+```
 
 ### Pre-commit hook
 
-A `hooks/pre-commit` script runs `py-format-check`, `py-lint-check`, and `cpp-format-check`. To enable it:
+`just install` installs a [pre-commit](https://pre-commit.com/) hook (`.pre-commit-config.yaml`) that runs `cpp-format-check`, `py-format-check` and `py-lint-check` when matching files are committed. Run it manually with:
 
 ```bash
-ln -sf ../../hooks/pre-commit .git/hooks/pre-commit
+uv run --project python pre-commit run --all-files
 ```
 
 ## Documentation
