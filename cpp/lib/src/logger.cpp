@@ -1,3 +1,6 @@
+#include <stdexcept>
+#include <string>
+
 #include <spdlog/logger.h>
 #include <spdlog/sinks/stdout_sinks.h>
 
@@ -22,32 +25,25 @@ void logger::set_level(const level log_level)
 {
     auto spdlog_level = [log_level]() -> spdlog::level::level_enum
     {
-        spdlog::level::level_enum spdlog_level;
-        switch (log_level) // GCOVR_EXCL_BR_LINE - all enum values handled; implicit default is unreachable
+        switch (log_level)
         {
             case level::TRACE:
-                spdlog_level = spdlog::level::level_enum::trace;
-                break;
+                return spdlog::level::level_enum::trace;
             case level::DEBUG:
-                spdlog_level = spdlog::level::level_enum::debug;
-                break;
+                return spdlog::level::level_enum::debug;
             case level::INFO:
-                spdlog_level = spdlog::level::level_enum::info;
-                break;
+                return spdlog::level::level_enum::info;
             case level::WARN:
-                spdlog_level = spdlog::level::level_enum::warn;
-                break;
+                return spdlog::level::level_enum::warn;
             case level::ERR:
-                spdlog_level = spdlog::level::level_enum::err;
-                break;
+                return spdlog::level::level_enum::err;
             case level::CRITICAL:
-                spdlog_level = spdlog::level::level_enum::critical;
-                break;
+                return spdlog::level::level_enum::critical;
             case level::OFF:
-                spdlog_level = spdlog::level::level_enum::off;
-                break;
+                return spdlog::level::level_enum::off;
         }
-        return spdlog_level;
+        // Reachable when an out-of-range value is cast to level (e.g. from Python).
+        throw std::invalid_argument("Invalid log level: " + std::to_string(static_cast<int>(log_level)));
     }();
     m_logger->set_level(spdlog_level);
     m_level = log_level;

@@ -64,6 +64,8 @@ namespace qf
          * Messages below @p log_level are silently discarded.
          *
          * @param log_level The desired minimum severity level.
+         * @throws std::invalid_argument If @p log_level is not a valid `level`
+         *         enumerator. The current level is left unchanged.
          */
         void set_level(level log_level);
 

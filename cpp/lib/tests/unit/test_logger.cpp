@@ -1,3 +1,5 @@
+#include <stdexcept>
+
 #include <gtest/gtest.h>
 #include <spdlog/spdlog.h>
 
@@ -57,6 +59,15 @@ TEST(logger, set_and_get_level_off)
 {
     logger::get().set_level(logger::level::OFF);
     EXPECT_EQ(logger::get().get_level(), logger::level::OFF);
+}
+
+TEST(logger, set_level_rejects_invalid_value)
+{
+    logger::get().set_level(logger::level::WARN);
+    EXPECT_THROW(logger::get().set_level(static_cast<logger::level>(99)), std::invalid_argument);
+    EXPECT_THROW(logger::get().set_level(static_cast<logger::level>(-1)), std::invalid_argument);
+    EXPECT_EQ(logger::get().get_level(), logger::level::WARN);
+    logger::get().set_level(logger::level::OFF);
 }
 
 TEST(logger, log_methods_do_not_throw)
