@@ -1,0 +1,7 @@
+---
+InheritParentConfig: true
+# gtest assertion macros expand into heavily branched code, which makes
+# cognitive-complexity scores meaningless for test bodies.
+Checks: >
+  -readability-function-cognitive-complexity
+...
