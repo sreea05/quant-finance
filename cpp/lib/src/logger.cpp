@@ -2,7 +2,7 @@
 #include <string>
 
 #include <spdlog/logger.h>
-#include <spdlog/sinks/stdout_sinks.h>
+#include <spdlog/sinks/stdout_sinks.h> // stderr_logger_mt
 
 #include "quant_finance/logger.hpp"
 
@@ -15,7 +15,7 @@ logger& logger::get()
 }
 
 logger::logger() :
-    m_logger(spdlog::stdout_logger_mt("quant_finance"))
+    m_logger(spdlog::stderr_logger_mt("quant_finance"))
 {
     set_level(level::OFF);
     m_logger->set_pattern("[%Y-%m-%d %H:%M:%S] [%l] %v");
