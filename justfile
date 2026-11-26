@@ -187,7 +187,7 @@ cpp-docs:
 
 # Generate Python API documentation (output: python/docs/build/)
 py-docs:
-    cd {{py_dir}} && uv run sphinx-build -b html docs docs/build
+    cd {{py_dir}} && uv run sphinx-build -W --keep-going -b html docs docs/build
 
 # ── Clean ─────────────────────────────────────────────────────────────────────
 
