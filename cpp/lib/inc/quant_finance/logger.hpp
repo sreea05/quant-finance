@@ -114,10 +114,10 @@ namespace qf
         void critical(const std::string& msg) const;
 
         /// @cond INTERNAL
-        logger(logger&) = delete;
-        logger& operator=(logger&) = delete;
+        logger(const logger&) = delete;
+        logger& operator=(const logger&) = delete;
         logger(logger&&) = delete;
-        logger&& operator=(logger&&) = delete;
+        logger& operator=(logger&&) = delete;
         /// @endcond
 
       private:
