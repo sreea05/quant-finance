@@ -1,7 +1,14 @@
 {
   "dependencies": [
     "eigen3",
-    "gtest",
     "spdlog"
-  ]
+  ],
+  "features": {
+    "tests": {
+      "description": "Build the C++ unit and integration tests",
+      "dependencies": [
+        "gtest"
+      ]
+    }
+  }
 }
