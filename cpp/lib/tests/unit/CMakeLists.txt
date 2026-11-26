@@ -3,9 +3,15 @@ add_executable(unit_tests
     test_logger.cpp
 )
 
+# test_logger.cpp includes spdlog headers directly, so it must link spdlog
+# itself to pick up SPDLOG_COMPILED_LIB / SPDLOG_FMT_EXTERNAL. Without them the
+# test compiles a header-only spdlog with a separate registry (ODR violation).
+find_package(spdlog CONFIG REQUIRED)
+
 target_link_libraries(unit_tests
     PRIVATE
         quant_finance
+        spdlog::spdlog
         GTest::gtest
         GTest::gtest_main
 )
