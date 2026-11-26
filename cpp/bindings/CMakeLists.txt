@@ -44,5 +44,17 @@ if(EXISTS "${_py_pkg_dir}" AND NOT DEFINED SKBUILD)
     add_dependencies(copy_core_binding _core)
 endif()
 
-# Install the extension into the quant_finance package directory (used by scikit-build-core)
+# Wheel contents (used by scikit-build-core): the extension plus the pure-Python
+# package files and type stubs.
 install(TARGETS _core LIBRARY DESTINATION quant_finance COMPONENT python)
+if(DEFINED SKBUILD)
+    install(DIRECTORY "${_py_pkg_dir}/"
+        DESTINATION quant_finance
+        COMPONENT python
+        FILES_MATCHING
+            PATTERN "*.py"
+            PATTERN "*.pyi"
+            PATTERN "py.typed"
+            PATTERN "__pycache__" EXCLUDE
+    )
+endif()

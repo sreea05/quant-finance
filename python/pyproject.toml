@@ -47,7 +47,10 @@ cmake.define.BUILD_TESTING = "OFF"
 # Only the extension goes into the wheel, not the C++ headers/static library.
 install.components = ["python"]
 build-dir = "build/release"
-wheel.packages = ["src/quant_finance"]
+# Package contents come from the CMake "python" install component (see
+# cpp/bindings/CMakeLists.txt), never from a blind copy of src/, which may hold
+# dev-build extensions for other configurations or Python versions.
+wheel.packages = []
 
 # The version is defined once, in project(VERSION ...) in cpp/CMakeLists.txt.
 [tool.scikit-build.metadata.version]
