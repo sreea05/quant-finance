@@ -1,4 +1,8 @@
+#include <optional>
+#include <utility>
+
 #include <pybind11/functional.h>
+#include <pybind11/stl.h>
 #include <quant_finance/logger.hpp>
 
 #include "logger.hpp"
@@ -24,7 +28,15 @@ void add_logger(py::module_& parent)
         .def("set_level", &qf::logger::set_level, py::arg("log_level"))
         .def("get_level", &qf::logger::get_level)
         // pybind11 acquires the GIL whenever the C++ side invokes the callback.
-        .def("set_callback", &qf::logger::set_callback, py::arg("callback").none(true))
+        // std::optional makes the signature (and stubs) accept None.
+        .def(
+            "set_callback",
+            [](qf::logger& self, std::optional<qf::logger::callback> cb)
+            {
+                self.set_callback(std::move(cb).value_or(qf::logger::callback {}));
+            },
+            py::arg("callback")
+        )
         .def("flush", &qf::logger::flush)
         .def("trace", &qf::logger::trace, py::arg("msg"))
         .def("debug", &qf::logger::debug, py::arg("msg"))
