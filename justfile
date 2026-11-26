@@ -141,6 +141,10 @@ py-stubs-check: cpp-build-release
     diff -ru src/quant_finance/_core "$tmp/quant_finance/_core" \
         || { echo "Stubs are out of date: run 'just py-stubs'"; exit 1; }
 
+# Build release wheels for this platform with cibuildwheel (output: wheelhouse/)
+py-build-wheels *args:
+    uvx cibuildwheel@4.3.5 {{args}} {{py_dir}}
+
 # ── Lint / Format ─────────────────────────────────────────────────────────────
 
 # Format Python code and sort imports (ruff)
