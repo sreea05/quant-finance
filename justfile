@@ -62,6 +62,18 @@ cpp-test-coverage: cpp-build-debug
         --print-summary --html-details coverage/html/index.html --txt \
         --fail-under-line 100 --fail-under-branch 100 --fail-under-decision 100
 
+# Run C++ tests under AddressSanitizer + UndefinedBehaviorSanitizer
+cpp-test-asan:
+    cd {{cpp_dir}} && "{{cmake_exe}}" --preset asan
+    cd {{cpp_dir}} && "{{cmake_exe}}" --build --preset asan
+    cd {{cpp_dir}} && "{{ctest_exe}}" --preset asan --output-junit test-results/all.xml
+
+# Run C++ tests under ThreadSanitizer
+cpp-test-tsan:
+    cd {{cpp_dir}} && "{{cmake_exe}}" --preset tsan
+    cd {{cpp_dir}} && "{{cmake_exe}}" --build --preset tsan
+    cd {{cpp_dir}} && "{{ctest_exe}}" --preset tsan --output-junit test-results/all.xml
+
 # Run Python unit tests (debug)
 py-test-unit-debug: cpp-build-debug
     cd {{py_dir}} && uv run pytest tests/unit/ -v
