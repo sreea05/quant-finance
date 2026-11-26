@@ -104,10 +104,10 @@ TEST(logger, each_log_method_emits_its_message)
 
     for (const auto& c : cases)
     {
-        testing::internal::CaptureStdout();
+        testing::internal::CaptureStderr();
         (logger::get().*c.method)(c.msg);
         flush_spdlog();
-        const std::string output = testing::internal::GetCapturedStdout();
+        const std::string output = testing::internal::GetCapturedStderr();
         EXPECT_NE(output.find(c.msg), std::string::npos) << "Message not found: " << c.msg;
     }
     logger::get().set_level(logger::level::OFF);
@@ -116,11 +116,11 @@ TEST(logger, each_log_method_emits_its_message)
 TEST(logger, messages_below_active_level_are_suppressed)
 {
     logger::get().set_level(logger::level::ERR);
-    testing::internal::CaptureStdout();
+    testing::internal::CaptureStderr();
     logger::get().info("should not appear");
     logger::get().debug("also hidden");
     flush_spdlog();
-    const std::string output = testing::internal::GetCapturedStdout();
+    const std::string output = testing::internal::GetCapturedStderr();
     EXPECT_EQ(output.find("should not appear"), std::string::npos);
     EXPECT_EQ(output.find("also hidden"), std::string::npos);
     logger::get().set_level(logger::level::OFF);
@@ -129,13 +129,13 @@ TEST(logger, messages_below_active_level_are_suppressed)
 TEST(logger, only_messages_at_or_above_level_appear)
 {
     logger::get().set_level(logger::level::WARN);
-    testing::internal::CaptureStdout();
+    testing::internal::CaptureStderr();
     logger::get().debug("hidden debug");
     logger::get().info("hidden info");
     logger::get().warn("visible warn");
     logger::get().error("visible error");
     flush_spdlog();
-    const std::string output = testing::internal::GetCapturedStdout();
+    const std::string output = testing::internal::GetCapturedStderr();
     EXPECT_EQ(output.find("hidden debug"), std::string::npos);
     EXPECT_EQ(output.find("hidden info"), std::string::npos);
     EXPECT_NE(output.find("visible warn"), std::string::npos);

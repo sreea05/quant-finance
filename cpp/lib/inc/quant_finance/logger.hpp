@@ -17,7 +17,7 @@ namespace qf
      * @brief Thread-safe singleton logger backed by spdlog.
      * @ingroup qf_classes
      *
-     * Wraps an spdlog stdout logger and exposes a simplified interface for
+     * Wraps an spdlog logger writing to stderr and exposes a simplified interface for
      * emitting messages at the standard severity levels.  Only one instance
      * exists per process; obtain it via `logger::get()`.
      *
