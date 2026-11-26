@@ -1,0 +1,23 @@
+# Installed by `just install` (pre-commit install). Hooks call the same just
+# recipes as CI, so tool versions come from python/pyproject.toml only.
+repos:
+  - repo: local
+    hooks:
+      - id: cpp-format
+        name: C++ format (clang-format)
+        entry: just cpp-format-check
+        language: system
+        files: ^cpp/.*\.(cpp|hpp)$
+        pass_filenames: false
+      - id: py-format
+        name: Python format (ruff)
+        entry: just py-format-check
+        language: system
+        files: ^python/.*\.pyi?$
+        pass_filenames: false
+      - id: py-lint
+        name: Python lint (ruff)
+        entry: just py-lint-check
+        language: system
+        files: ^python/.*\.py$
+        pass_filenames: false

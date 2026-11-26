@@ -14,6 +14,7 @@ default:
 install:
     cd {{py_dir}} && uv sync
     cd {{cpp_dir}} && vcpkg install --x-feature=tests
+    uv run --project {{py_dir}} pre-commit install
 
 # ── C++ build ─────────────────────────────────────────────────────────────────
 
