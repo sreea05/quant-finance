@@ -21,6 +21,7 @@ dev = [
     "mypy==1.19.1",
     "ninja==1.13.0",
     "pybind11==3.0.2",
+    "pybind11-stubgen==3.0.0",
     "pytest==9.0.2",
     "pytest-cov==6.2.1",
     "ruff==0.15.7",
