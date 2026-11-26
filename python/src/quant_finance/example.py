@@ -1,7 +1,7 @@
-"""Math utilities for the quant_finance package.
+"""Example matrix utilities for the quant_finance package.
 
 Thin Python wrappers around the compiled C++ extension module
-``quant_finance._core.math``.
+``quant_finance._core.example``.
 """
 
 import numpy as np
