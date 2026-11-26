@@ -12,6 +12,7 @@ target_link_libraries(unit_tests
     PRIVATE
         quant_finance
         spdlog::spdlog
+        qf_warnings
         GTest::gtest
         GTest::gtest_main
 )

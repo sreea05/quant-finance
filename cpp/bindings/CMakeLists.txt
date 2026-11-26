@@ -22,7 +22,7 @@ target_include_directories(_core PRIVATE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/inc>
 )
 
-target_link_libraries(_core PRIVATE quant_finance)
+target_link_libraries(_core PRIVATE quant_finance qf_warnings)
 
 find_package(Eigen3 CONFIG REQUIRED)
 target_link_libraries(_core PRIVATE Eigen3::Eigen)
