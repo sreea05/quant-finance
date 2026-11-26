@@ -9,48 +9,88 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  ci:
+  lint:
+    name: Lint and static analysis
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
-
-      - name: Install just
-        run: uv tool install rust-just
-
-      - name: Set VCPKG_ROOT
-        run: echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT" >> "$GITHUB_ENV"
-
-      - name: Install dependencies
-        run: just install
-
+      - name: uv lockfile is up to date
+        run: cd python && uv lock --check
       - name: C++ format check
         run: just cpp-format-check
-
       - name: Python format check
         run: just py-format-check
-
       - name: Python lint check
         run: just py-lint-check
-
       - name: Python type check
         run: just py-typecheck
+      - name: clang-tidy
+        run: just cpp-tidy
+      - name: Type stubs are up to date
+        run: just py-stubs-check
 
-      - name: C++ build (debug)
-        run: just cpp-build-debug
-
-      - name: C++ build (release)
-        run: just cpp-build-release
+  test:
+    name: Test (${{ matrix.compiler }}, Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+        python: ["3.12", "3.13", "3.14"]
+    env:
+      CC: ${{ matrix.compiler == 'clang' && 'clang' || 'gcc' }}
+      CXX: ${{ matrix.compiler == 'clang' && 'clang++' || 'g++' }}
+      COVERAGE: ${{ matrix.compiler == 'gcc' && matrix.python == '3.13' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          python-version: ${{ matrix.python }}
+          cache-key: ${{ matrix.compiler }}
 
       - name: C++ tests (release)
         run: just cpp-test-release
-
-      - name: C++ tests with coverage (debug)
+      - name: Python tests (release)
+        run: just py-test-release
+      - name: C++ tests with coverage (debug, enforces 100%)
+        if: env.COVERAGE == 'true'
         run: just cpp-test-coverage
-
-      - name: Python tests with coverage
+      - name: Python tests with coverage (enforces 100%)
+        if: env.COVERAGE == 'true'
         run: just py-test-coverage
+      - name: Installed CMake package works
+        run: just cpp-test-install
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-${{ matrix.compiler }}-py${{ matrix.python }}
+          path: cpp/build/*/test-results/*.xml
+          if-no-files-found: ignore
+
+  sanitizers:
+    name: Sanitizer (${{ matrix.sanitizer }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sanitizer: [asan, tsan]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+
+      # Recent runner kernels use more mmap entropy than TSan supports.
+      - name: Reduce ASLR entropy for ThreadSanitizer
+        if: matrix.sanitizer == 'tsan'
+        run: sudo sysctl vm.mmap_rnd_bits=28
+
+      - name: C++ tests under ${{ matrix.sanitizer }}
+        run: just cpp-test-${{ matrix.sanitizer }}
