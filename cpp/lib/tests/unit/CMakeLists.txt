@@ -3,10 +3,13 @@ add_executable(unit_tests
     test_logger.cpp
 )
 
+find_package(Threads REQUIRED)
+
 target_link_libraries(unit_tests
     PRIVATE
         quant_finance
         qf_warnings
+        Threads::Threads
         GTest::gtest
         GTest::gtest_main
 )
