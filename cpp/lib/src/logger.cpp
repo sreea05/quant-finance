@@ -32,7 +32,7 @@ class logger::sink final : public spdlog::sinks::sink
     {
         callback cb;
         {
-            const std::lock_guard lock(m_mutex);
+            const std::scoped_lock lock(m_mutex);
             cb = m_callback;
             if (!cb)
             {
@@ -58,13 +58,13 @@ class logger::sink final : public spdlog::sinks::sink
 
     void set_formatter(std::unique_ptr<spdlog::formatter> sink_formatter) override
     {
-        const std::lock_guard lock(m_mutex);
+        const std::scoped_lock lock(m_mutex);
         m_formatter = std::move(sink_formatter);
     }
 
     void set_callback(callback cb)
     {
-        const std::lock_guard lock(m_mutex);
+        const std::scoped_lock lock(m_mutex);
         m_callback = std::move(cb);
     }
 
