@@ -27,12 +27,13 @@ target_link_libraries(_core PRIVATE quant_finance::quant_finance qf_warnings)
 find_package(Eigen3 CONFIG REQUIRED)
 target_link_libraries(_core PRIVATE Eigen3::Eigen)
 
-# Copy extension to Python package for development (skipped during wheel builds).
+# Copy extension to Python package for development. Skipped during wheel builds
+# (scikit-build-core defines SKBUILD), which install it via the python component.
 # A custom target marked ALL runs on every build even when _core is up-to-date,
 # so switching between Debug and Release always updates the extension.
 # copy_if_different avoids touching the file when content hasn't changed.
 set(_py_pkg_dir "${PROJECT_SOURCE_DIR}/../python/src/quant_finance")
-if(EXISTS "${_py_pkg_dir}")
+if(EXISTS "${_py_pkg_dir}" AND NOT DEFINED SKBUILD)
     add_custom_target(copy_core_binding ALL
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             $<TARGET_FILE:_core>
