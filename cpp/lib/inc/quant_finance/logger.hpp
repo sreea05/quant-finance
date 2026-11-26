@@ -1,6 +1,7 @@
 #pragma once
 
 #include <atomic>
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -78,6 +79,33 @@ namespace qf
         level get_level() const;
 
         /**
+         * @brief Receives each emitted message when output is redirected.
+         *
+         * Invoked synchronously on the logging thread with the message
+         * severity and the unformatted message text.
+         */
+        using callback = std::function<void(level, const std::string&)>;
+
+        /**
+         * @brief Redirects log output to @p cb instead of stderr.
+         *
+         * Messages below the active level are still discarded before
+         * @p cb is called. Passing an empty function restores the default
+         * stderr output.
+         *
+         * @param cb Function to receive messages, or an empty function.
+         *
+         * @note @p cb may be called concurrently from several threads and is
+         *       invoked without any logger lock held.
+         */
+        void set_callback(callback cb);
+
+        /**
+         * @brief Flushes any buffered output of the default stderr sink.
+         */
+        void flush() const;
+
+        /**
          * @brief Emits a message at `TRACE` severity.
          * @param msg The message text.
          */
@@ -124,6 +152,9 @@ namespace qf
         /** @brief Constructs the singleton; called once by `get()`. */
         logger();
 
+        class sink;
+
+        std::shared_ptr<sink> m_sink;             ///< Output sink (stderr or callback).
         std::shared_ptr<spdlog::logger> m_logger; ///< Underlying spdlog logger.
         std::atomic<level> m_level;               ///< Currently active severity level.
     };
