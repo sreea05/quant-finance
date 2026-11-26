@@ -1,3 +1,4 @@
+#include <array>
 #include <atomic>
 #include <stdexcept>
 #include <string>
@@ -89,7 +90,9 @@ TEST_F(logger_test, set_and_get_level_off)
 TEST_F(logger_test, set_level_rejects_invalid_value)
 {
     logger::get().set_level(logger::level::WARN);
+    // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): deliberately invalid
     EXPECT_THROW(logger::get().set_level(static_cast<logger::level>(99)), std::invalid_argument);
+    // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): deliberately invalid
     EXPECT_THROW(logger::get().set_level(static_cast<logger::level>(-1)), std::invalid_argument);
     EXPECT_EQ(logger::get().get_level(), logger::level::WARN);
 }
@@ -112,17 +115,20 @@ TEST_F(logger_test, each_log_method_emits_its_message)
 {
     logger::get().set_level(logger::level::TRACE);
 
-    const struct
+    struct log_case
     {
         void (logger::*method)(const std::string&) const;
         std::string msg;
-    } cases[] = {
-        {   &logger::trace,    "trace output"},
-        {   &logger::debug,    "debug output"},
-        {    &logger::info,     "info output"},
-        {    &logger::warn,     "warn output"},
-        {   &logger::error,    "error output"},
-        {&logger::critical, "critical output"},
+    };
+    const std::array<log_case, 6> cases = {
+        {
+         {&logger::trace, "trace output"},
+         {&logger::debug, "debug output"},
+         {&logger::info, "info output"},
+         {&logger::warn, "warn output"},
+         {&logger::error, "error output"},
+         {&logger::critical, "critical output"},
+         }
     };
 
     for (const auto& c : cases)
