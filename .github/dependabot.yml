@@ -25,4 +25,4 @@ updates:
         dependency-type: production
 
 # vcpkg is not supported by Dependabot: bump "builtin-baseline" in
-# cpp/vcpkg.json by hand (see CONTRIBUTING.md).
+# cpp/vcpkg.json by hand (see docs/maintenance.md).
