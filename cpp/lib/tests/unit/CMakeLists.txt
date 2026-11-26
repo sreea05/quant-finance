@@ -16,3 +16,8 @@ target_link_libraries(unit_tests
         GTest::gtest
         GTest::gtest_main
 )
+
+gtest_discover_tests(unit_tests
+    DISCOVERY_MODE PRE_TEST
+    PROPERTIES LABELS unit
+)

@@ -7,3 +7,8 @@ target_link_libraries(integration_tests
         GTest::gtest
         GTest::gtest_main
 )
+
+gtest_discover_tests(integration_tests
+    DISCOVERY_MODE PRE_TEST
+    PROPERTIES LABELS integration
+)
