@@ -8,6 +8,7 @@
             "cacheVariables": {
                 "VCPKG_MANIFEST_INSTALL": "OFF",
                 "QF_WARNINGS_AS_ERRORS": "ON",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
                 "VCPKG_INSTALLED_DIR": "${sourceDir}/vcpkg_installed",
                 "CMAKE_MAKE_PROGRAM": "${sourceDir}/../python/.venv/bin/ninja",
                 "Python_EXECUTABLE": "${sourceDir}/../python/.venv/bin/python3"
