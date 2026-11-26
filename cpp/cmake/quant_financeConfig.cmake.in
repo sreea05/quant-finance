@@ -1,0 +1,11 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(Eigen3 CONFIG)
+# quant_finance is a static library that links spdlog privately, so consumers
+# still need spdlog available at link time.
+find_dependency(spdlog CONFIG)
+
+include("${CMAKE_CURRENT_LIST_DIR}/quant_financeTargets.cmake")
+
+check_required_components(quant_finance)
