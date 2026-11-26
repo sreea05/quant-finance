@@ -7,7 +7,7 @@ find_package(Eigen3 CONFIG REQUIRED)
 target_link_libraries(quant_finance PUBLIC Eigen3::Eigen)
 
 find_package(spdlog CONFIG REQUIRED)
-target_link_libraries(quant_finance PRIVATE spdlog::spdlog)
+target_link_libraries(quant_finance PRIVATE spdlog::spdlog qf_warnings)
 
 target_include_directories(quant_finance PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/inc>
