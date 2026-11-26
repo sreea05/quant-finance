@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <memory>
 #include <string>
 
@@ -124,6 +125,6 @@ namespace qf
         logger();
 
         std::shared_ptr<spdlog::logger> m_logger; ///< Underlying spdlog logger.
-        level m_level;                            ///< Currently active severity level.
+        std::atomic<level> m_level;               ///< Currently active severity level.
     };
 } // namespace qf
