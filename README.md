@@ -24,7 +24,7 @@ A C++ quantitative finance library (`quant_finance`) exposed to Python via [pybi
     - [Type checking (mypy)](#type-checking-mypy)
     - [Pre-commit hook](#pre-commit-hook)
   - [Documentation](#documentation)
-    - [C++ API docs (Doxygen + Sphinx)](#c-api-docs-doxygen--sphinx)
+    - [C++ API docs (Doxygen)](#c-api-docs-doxygen)
     - [Python API docs (Sphinx)](#python-api-docs-sphinx)
   - [Building the Python package](#building-the-python-package)
   - [CI/CD](#cicd)
@@ -209,15 +209,15 @@ ln -sf ../../hooks/pre-commit .git/hooks/pre-commit
 
 ## Documentation
 
-### C++ API docs (Doxygen + Sphinx)
+### C++ API docs (Doxygen)
 
-C++ headers use Doxygen-style `/** @brief ... */` comments. Documentation is generated in two steps: Doxygen produces XML, then Sphinx + [Breathe](https://breathe.readthedocs.io/) renders it as HTML:
+C++ headers use Doxygen-style `/** @brief ... */` comments (see `cpp/docs/WRITING_DOCS.md`). [Doxygen](https://www.doxygen.nl/) renders them directly to HTML. Graphs require [Graphviz](https://graphviz.org/) (`dot`):
 
 ```bash
 just cpp-docs
 ```
 
-Output is written to `cpp/docs/sphinx/` (git-ignored). Open `cpp/docs/sphinx/index.html` to browse.
+Output is written to `cpp/docs/build/` (git-ignored). Open `cpp/docs/build/index.html` to browse.
 
 ### Python API docs (Sphinx)
 
@@ -227,7 +227,7 @@ Python documentation is generated with [Sphinx](https://www.sphinx-doc.org/) usi
 just py-docs
 ```
 
-Output is written to `python/docs/_build/` (git-ignored). Open `python/docs/_build/index.html` to browse.
+Output is written to `python/docs/build/` (git-ignored). Open `python/docs/build/index.html` to browse.
 
 ## Building the Python package
 
@@ -302,7 +302,7 @@ print(scale_matrix(mat, 2.0))
 | `just py-typecheck` | Run mypy strict type checking on Python code |
 | `just cpp-format` | Auto-format C++ code |
 | `just cpp-format-check` | Check C++ formatting |
-| `just cpp-docs` | Generate C++ API documentation (Doxygen + Sphinx) |
+| `just cpp-docs` | Generate C++ API documentation (Doxygen) |
 | `just py-docs` | Generate Python API documentation (Sphinx) |
 | `just clean` | Remove all build artifacts |
 
