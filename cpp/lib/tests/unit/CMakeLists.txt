@@ -1,6 +1,7 @@
 add_executable(unit_tests
     test_example.cpp
     test_logger.cpp
+    test_version.cpp
 )
 
 find_package(Threads REQUIRED)

@@ -1,6 +1,6 @@
 [project]
 name = "quant_finance"
-version = "0.1.0"
+dynamic = ["version"]
 description = "A C++ library exposed to Python via pybind11"
 readme = "../README.md"
 license = "MIT"
@@ -45,6 +45,12 @@ cmake.source-dir = "../cpp"
 cmake.define.BUILD_TESTING = "OFF"
 build-dir = "build/release"
 wheel.packages = ["src/quant_finance"]
+
+# The version is defined once, in project(VERSION ...) in cpp/CMakeLists.txt.
+[tool.scikit-build.metadata.version]
+provider = "scikit_build_core.metadata.regex"
+input = "../cpp/CMakeLists.txt"
+regex = 'project\(quant_finance\s+VERSION\s+(?P<value>[0-9]+\.[0-9]+\.[0-9]+)'
 
 [build-system]
 requires = ["scikit-build-core>=0.12", "pybind11>=3"]
