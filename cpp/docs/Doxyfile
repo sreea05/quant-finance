@@ -11,7 +11,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 PROJECT_NAME           = "quant_finance"
-PROJECT_BRIEF          = "C++ core arithmetic library"
+PROJECT_BRIEF          = "C++ quantitative finance library"
 PROJECT_NUMBER         =
 OUTPUT_DIRECTORY       = docs
 
