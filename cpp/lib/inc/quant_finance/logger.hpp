@@ -39,6 +39,7 @@ namespace qf
          * The numeric values mirror spdlog's own `level_enum`, allowing
          * simple integer comparisons between the two.
          */
+        // NOLINTNEXTLINE(performance-enum-size): int base mirrors spdlog::level::level_enum
         enum class level
         {
             TRACE = 0,    ///< Fine-grained diagnostic messages.
@@ -76,7 +77,7 @@ namespace qf
          *
          * @return The current `level` value.
          */
-        level get_level() const;
+        [[nodiscard]] level get_level() const;
 
         /**
          * @brief Receives each emitted message when output is redirected.
@@ -146,6 +147,7 @@ namespace qf
         logger& operator=(const logger&) = delete;
         logger(logger&&) = delete;
         logger& operator=(logger&&) = delete;
+        ~logger() = default;
         /// @endcond
 
       private:
