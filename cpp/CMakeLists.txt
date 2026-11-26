@@ -23,7 +23,9 @@ include(CompilerWarnings)
 option(BUILD_TESTING "Build tests" ON)
 
 if(BUILD_TESTING)
+    enable_testing()
     find_package(GTest CONFIG REQUIRED)
+    include(GoogleTest)
 endif()
 
 # --- Subdirectories ---

@@ -2,6 +2,7 @@ cpp_dir   := "cpp"
 py_dir    := "python"
 venv_bin  := justfile_directory() / py_dir / ".venv" / "bin"
 cmake_exe := venv_bin / "cmake"
+ctest_exe := venv_bin / "ctest"
 
 # List available recipes
 default:
@@ -30,19 +31,19 @@ cpp-build-release:
 
 # Run C++ unit tests (debug)
 cpp-test-unit-debug: cpp-build-debug
-    {{cpp_dir}}/build/debug/lib/tests/unit/unit_tests
+    cd {{cpp_dir}} && "{{ctest_exe}}" --preset debug -L unit --output-junit test-results/unit.xml
 
 # Run C++ unit tests (release)
 cpp-test-unit-release: cpp-build-release
-    {{cpp_dir}}/build/release/lib/tests/unit/unit_tests
+    cd {{cpp_dir}} && "{{ctest_exe}}" --preset release -L unit --output-junit test-results/unit.xml
 
 # Run C++ integration tests (debug)
 cpp-test-integration-debug: cpp-build-debug
-    {{cpp_dir}}/build/debug/lib/tests/integration/integration_tests
+    cd {{cpp_dir}} && "{{ctest_exe}}" --preset debug -L integration --output-junit test-results/integration.xml
 
 # Run C++ integration tests (release)
 cpp-test-integration-release: cpp-build-release
-    {{cpp_dir}}/build/release/lib/tests/integration/integration_tests
+    cd {{cpp_dir}} && "{{ctest_exe}}" --preset release -L integration --output-junit test-results/integration.xml
 
 # Run all C++ tests (debug)
 cpp-test-debug: cpp-test-unit-debug cpp-test-integration-debug
