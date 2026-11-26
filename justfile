@@ -52,7 +52,9 @@ cpp-test-debug: cpp-test-unit-debug cpp-test-integration-debug
 cpp-test-release: cpp-test-unit-release cpp-test-integration-release
 
 # Run C++ tests with coverage report (output: cpp/coverage/html/)
-cpp-test-coverage: cpp-test-unit-debug cpp-test-integration-debug
+cpp-test-coverage: cpp-build-debug
+    find {{cpp_dir}}/build/debug -name '*.gcda' -delete
+    cd {{cpp_dir}} && "{{ctest_exe}}" --preset debug --output-junit test-results/all.xml
     mkdir -p {{cpp_dir}}/coverage/html
     cd {{cpp_dir}} && "{{venv_bin}}/gcovr" --config gcovr/gcovr.cfg --root . --filter 'lib/src/' --filter 'lib/inc/' \
         --exclude-unreachable-branches --exclude-throw-branches --decisions \
