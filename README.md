@@ -6,9 +6,19 @@
 
 A C++ quantitative finance library (`quant_finance`) exposed to Python via [pybind11](https://github.com/pybind/pybind11), built with [scikit-build-core](https://scikit-build-core.readthedocs.io) as the Python build backend and [vcpkg](https://vcpkg.io) for C++ package management.
 
+## For developers
+
+| Guide | Covers |
+|-------|--------|
+| [Development guide](docs/developing.md) | Architecture, daily workflow, step-by-step walkthrough of adding a feature (C++ → bindings → Python), testing numerical code, debugging |
+| [Infrastructure reference](docs/infrastructure.md) | Every tool and check in the repo: presets, options, dependency pinning, quality gates, CI workflows, editor setup |
+| [Maintenance guide](docs/maintenance.md) | Routine upkeep: Dependabot reviews, releases, vcpkg and tool bumps, Python version support, CI troubleshooting |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Conventions, versioning and deprecation policy |
+
 ## Table of contents
 
 - [quant-finance](#quant-finance)
+  - [For developers](#for-developers)
   - [Table of contents](#table-of-contents)
   - [Project structure](#project-structure)
   - [Prerequisites](#prerequisites)
@@ -51,7 +61,11 @@ quant-finance/
 │   │   ├── wheels.yml          # Wheels for all platforms; PyPI release on tags
 │   │   └── docs.yml            # Docs build; GitHub Pages deployment
 │   └── dependabot.yml
-├── docs/index.html             # Landing page of the published docs site
+├── docs/
+│   ├── developing.md           # Development guide (start here to write code)
+│   ├── infrastructure.md       # Tooling reference
+│   ├── maintenance.md          # Routine maintenance tasks
+│   └── index.html              # Landing page of the published docs site
 ├── tools/
 │   └── install-vcpkg.sh        # Install vcpkg at the pinned baseline
 │
