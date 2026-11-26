@@ -9,8 +9,15 @@ target_link_libraries(quant_finance PUBLIC Eigen3::Eigen)
 find_package(spdlog CONFIG REQUIRED)
 target_link_libraries(quant_finance PRIVATE spdlog::spdlog qf_warnings)
 
+configure_file(
+    inc/quant_finance/version.hpp.in
+    ${CMAKE_CURRENT_BINARY_DIR}/generated/quant_finance/version.hpp
+    @ONLY
+)
+
 target_include_directories(quant_finance PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/inc>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/generated>
     $<INSTALL_INTERFACE:inc>
 )
 
