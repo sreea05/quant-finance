@@ -4,6 +4,6 @@
 
 PYBIND11_MODULE(_core, m)
 {
-    m.doc() = "Test";
+    m.doc() = "Compiled C++ core of the quant_finance package.";
     add_root(m);
 }
