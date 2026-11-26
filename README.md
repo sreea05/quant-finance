@@ -259,18 +259,18 @@ A GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push to `ma
 ## Usage
 
 ```python
-from quant_finance import add, subtract, multiply, divide
+import numpy as np
 
-print(add(1.0, 2.0))       # 3.0
-print(subtract(5.0, 3.0))  # 2.0
-print(multiply(3.0, 4.0))  # 12.0
-print(divide(10.0, 2.0))   # 5.0
+from quant_finance.example import scale_matrix
+from quant_finance.logger import Level, Logger
 
-# divide raises ValueError on exact zero (mapped from C++ std::invalid_argument)
-try:
-    divide(1.0, 0.0)
-except ValueError as e:
-    print(e)               # Division by zero
+# Enable C++ library logging (off by default)
+Logger.get().set_level(Level.INFO)
+
+mat = np.array([[1.0, 2.0], [3.0, 4.0]], order="F")
+print(scale_matrix(mat, 2.0))
+# [[2. 4.]
+#  [6. 8.]]
 ```
 
 ## Recipe reference
