@@ -43,7 +43,7 @@ quant-finance/
 ├── cpp/                        # Standalone C++ project
 │   ├── CMakeLists.txt          # Root — project settings, vcpkg toolchain, subdirectories
 │   ├── CMakePresets.json       # Presets: release and debug (with coverage)
-│   ├── vcpkg.json              # C++ dependencies: eigen3, gtest, spdlog
+│   ├── vcpkg.json              # C++ dependencies: eigen3, spdlog (+ gtest via "tests" feature)
 │   ├── docs/
 │   │   ├── Doxyfile            # Doxygen configuration for C++ API docs
 │   │   └── WRITING_DOCS.md     # How to write Doxygen comments

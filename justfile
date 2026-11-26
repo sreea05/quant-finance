@@ -12,7 +12,7 @@ default:
 # Install all dependencies
 install:
     cd {{py_dir}} && uv sync
-    cd {{cpp_dir}} && vcpkg install
+    cd {{cpp_dir}} && vcpkg install --x-feature=tests
 
 # ── C++ build ─────────────────────────────────────────────────────────────────
 
