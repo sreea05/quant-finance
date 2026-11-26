@@ -129,7 +129,13 @@ just cpp-test-release     # run C++ unit and integration tests
 just py-test-release      # run Python tests (imports the C++ extension)
 ```
 
-After `just cpp-build-release`, the compiled extension is copied into `python/src/quant_finance/` so `import quant_finance` works immediately.
+After `just cpp-build-release`, the compiled extension is copied into `python/src/quant_finance/`. pytest, mypy and Sphinx already look in `src/`; for an ad-hoc interpreter, set `PYTHONPATH`:
+
+```bash
+cd python && PYTHONPATH=src uv run python -c "import quant_finance.example"
+```
+
+> **Note**: The project itself is deliberately not installed into `python/.venv` (`[tool.uv] package = false`). An editable install would compile a separate `_core` at `uv sync` time and shadow the freshly built one in `src/`.
 
 ## Building
 
@@ -264,8 +270,9 @@ A GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push to `ma
 4. Checks Python linting (ruff)
 5. Runs Python type checking (mypy)
 6. Builds the C++ library and bindings (debug + release)
-7. Runs C++ tests with coverage (debug build, enforces 100%)
-8. Runs Python tests with coverage (enforces 100%)
+7. Runs C++ tests (release build)
+8. Runs C++ tests with coverage (debug build, enforces 100%)
+9. Runs Python tests with coverage (enforces 100%)
 
 ## Usage
 
