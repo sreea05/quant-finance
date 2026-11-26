@@ -46,6 +46,9 @@ jobs:
       - name: C++ build (release)
         run: just cpp-build-release
 
+      - name: C++ tests (release)
+        run: just cpp-test-release
+
       - name: C++ tests with coverage (debug)
         run: just cpp-test-coverage
 
