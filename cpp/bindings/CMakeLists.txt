@@ -22,7 +22,7 @@ target_include_directories(_core PRIVATE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/inc>
 )
 
-target_link_libraries(_core PRIVATE quant_finance qf_warnings)
+target_link_libraries(_core PRIVATE quant_finance::quant_finance qf_warnings)
 
 find_package(Eigen3 CONFIG REQUIRED)
 target_link_libraries(_core PRIVATE Eigen3::Eigen)
@@ -44,4 +44,4 @@ if(EXISTS "${_py_pkg_dir}")
 endif()
 
 # Install the extension into the quant_finance package directory (used by scikit-build-core)
-install(TARGETS _core DESTINATION quant_finance)
+install(TARGETS _core LIBRARY DESTINATION quant_finance COMPONENT python)

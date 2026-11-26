@@ -44,6 +44,8 @@ pythonpath = ["src"]
 cmake.build-type = "Release"
 cmake.source-dir = "../cpp"
 cmake.define.BUILD_TESTING = "OFF"
+# Only the extension goes into the wheel, not the C++ headers/static library.
+install.components = ["python"]
 build-dir = "build/release"
 wheel.packages = ["src/quant_finance"]
 

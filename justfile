@@ -74,6 +74,20 @@ cpp-test-tsan:
     cd {{cpp_dir}} && "{{cmake_exe}}" --build --preset tsan
     cd {{cpp_dir}} && "{{ctest_exe}}" --preset tsan --output-junit test-results/all.xml
 
+# Install the C++ library to a temp prefix and build cpp/test_package against it
+cpp-test-install: cpp-build-release
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd {{cpp_dir}}
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    "{{cmake_exe}}" --install build/release --component dev --prefix "$tmp/prefix"
+    "{{cmake_exe}}" -S test_package -B "$tmp/build" -G Ninja \
+        -DCMAKE_MAKE_PROGRAM="{{venv_bin}}/ninja" \
+        -DCMAKE_PREFIX_PATH="$tmp/prefix;$PWD/vcpkg_installed/$(ls vcpkg_installed | grep -v vcpkg | head -1)"
+    "{{cmake_exe}}" --build "$tmp/build"
+    "$tmp/build/test_package"
+
 # Run Python unit tests (debug)
 py-test-unit-debug: cpp-build-debug
     cd {{py_dir}} && uv run pytest tests/unit/ -v
@@ -163,7 +177,7 @@ cpp-format-check:
 
 # Run clang-tidy on all C++ sources (uses the release compile_commands.json)
 cpp-tidy: cpp-build-release
-    cd {{cpp_dir}} && "{{venv_bin}}/clang-tidy" -p build/release --quiet $(git ls-files '*.cpp')
+    cd {{cpp_dir}} && "{{venv_bin}}/clang-tidy" -p build/release --quiet $(git ls-files '*.cpp' ':!:test_package/*')
 
 # ── Documentation ────────────────────────────────────────────────────────────
 
