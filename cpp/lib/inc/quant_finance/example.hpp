@@ -10,7 +10,7 @@
  * Demonstrates basic double-precision matrix operations using the type aliases
  * defined in @ref qf::math.
  */
-namespace example
+namespace qf::example
 {
     /**
      * @brief Scales every element of a matrix by a scalar factor.
@@ -23,4 +23,4 @@ namespace example
      *              multiplied by @p scale.
      */
     qf::math::matrix scale_matrix(Eigen::Ref<const qf::math::matrix> mat, double scale);
-} // namespace example
+} // namespace qf::example
