@@ -127,11 +127,11 @@ cpp-format-check:
 
 # ── Documentation ────────────────────────────────────────────────────────────
 
-# Generate C++ API documentation (output: cpp/docs/html/)
+# Generate C++ API documentation (output: cpp/docs/build/)
 cpp-docs:
     cd {{cpp_dir}} && doxygen docs/Doxyfile
 
-# Generate Python documentation (Sphinx)
+# Generate Python API documentation (output: python/docs/build/)
 py-docs:
     cd {{py_dir}} && uv run sphinx-build -b html docs docs/build
 
