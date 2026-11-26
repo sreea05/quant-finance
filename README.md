@@ -119,8 +119,10 @@ quant-finance/
 | **vcpkg** | C++ package manager | See [vcpkg Getting Started](https://vcpkg.io/en/getting-started) |
 | **just** | Task runner | `cargo install just` or see [just docs](https://github.com/casey/just#installation) |
 | **doxygen** *(optional)* | C++ API docs | System package manager (`apt install doxygen`, `brew install doxygen`) |
+| **graphviz** *(optional)* | Diagrams in C++ API docs | System package manager (`apt install graphviz`, `brew install graphviz`) |
+| **Docker** *(optional)* | Building manylinux wheels locally | See [Docker docs](https://docs.docker.com/get-docker/) |
 
-> **Note**: cmake, ninja, and pybind11 are **not** required system installs — they are installed into `python/.venv/` by `just install`.
+> **Note**: cmake, ninja, pybind11, clang-format and clang-tidy are **not** required system installs — they are installed into `python/.venv/` by `just install`.
 
 ## Quick start
 
@@ -311,7 +313,7 @@ On Linux this needs Docker; vcpkg is installed inside the build container at the
 | macOS 11+ | arm64, x86_64 | Yes | Wheel tests |
 | Windows | x64 | Yes | Wheel tests |
 
-Python: CPython 3.12, 3.13 and 3.14. C++: C++20 (GCC 12+, Clang 16+, MSVC 2022). musllinux, 32-bit and PyPy are not supported.
+Python: CPython 3.12, 3.13 and 3.14. C++: a C++20 compiler; CI uses the GCC and Clang of `ubuntu-latest`, GCC 14 in manylinux_2_28, Apple Clang on macOS and MSVC 2022 on Windows. musllinux, 32-bit and PyPy are not supported.
 
 ## Using the C++ library
 
@@ -346,25 +348,33 @@ vcpkg binary packages and uv downloads are cached between runs. The release proc
 ## Usage
 
 ```python
+import logging
+
 import numpy as np
 
+import quant_finance
 from quant_finance.example import scale_matrix
 from quant_finance.logger import Level, Logger
 
-# Enable C++ library logging (off by default)
+print(quant_finance.__version__)
+
+# C++ log messages go to the standard logging module (logger "quant_finance").
+# The C++ level (OFF by default) decides what is emitted at all.
+logging.basicConfig(level=logging.INFO)
 Logger.get().set_level(Level.INFO)
 
-mat = np.array([[1.0, 2.0], [3.0, 4.0]], order="F")
-print(scale_matrix(mat, 2.0))
+print(scale_matrix([[1.0, 2.0], [3.0, 4.0]], 2.0))
 # [[2. 4.]
 #  [6. 8.]]
+
+scale_matrix(np.arange(3.0), 2.0)  # ValueError: mat must be 2-D, ...
 ```
 
 ## Recipe reference
 
 | Recipe | Description |
 |--------|-------------|
-| `just install` | Install Python venv (uv) and C++ packages (vcpkg) |
+| `just install` | Install Python venv (uv), C++ packages (vcpkg) and the pre-commit hook |
 | `just cpp-build-release` | Build library + bindings, copy extension to python/ (release) |
 | `just cpp-build-debug` | Build library + bindings, copy extension to python/ (debug, with coverage) |
 | `just cpp-test-release` | Build and run all C++ tests (release) |
@@ -374,6 +384,9 @@ print(scale_matrix(mat, 2.0))
 | `just cpp-test-integration-release` | Run C++ integration tests only (release) |
 | `just cpp-test-integration-debug` | Run C++ integration tests only (debug) |
 | `just cpp-test-coverage` | Run all C++ tests with debug build, produce gcovr report |
+| `just cpp-test-asan` | Run C++ tests under AddressSanitizer + UBSan |
+| `just cpp-test-tsan` | Run C++ tests under ThreadSanitizer |
+| `just cpp-test-install` | Install the C++ package and build `cpp/test_package` against it |
 | `just py-test-release` | Build extension and run Python tests (release) |
 | `just py-test-debug` | Build extension and run Python tests (debug) |
 | `just py-test-unit-release` | Run Python unit tests only (release) |
@@ -381,7 +394,10 @@ print(scale_matrix(mat, 2.0))
 | `just py-test-integration-release` | Run Python integration tests only (release) |
 | `just py-test-integration-debug` | Run Python integration tests only (debug) |
 | `just py-test-coverage` | Run Python tests with coverage report |
-| `just py-build-pkg` | Build a distributable Python wheel (`.whl`) into `python/dist/` |
+| `just py-build-pkg` | Build a wheel for this machine into `python/dist/` |
+| `just py-build-wheels` | Build portable release wheels with cibuildwheel into `wheelhouse/` |
+| `just py-stubs` | Regenerate the `_core` type stubs |
+| `just py-stubs-check` | Check the committed stubs match the extension |
 | `just py-format` | Auto-format Python code and sort imports |
 | `just py-format-check` | Check Python formatting and import order |
 | `just py-lint-fix` | Auto-fix Python lint issues |
@@ -389,6 +405,7 @@ print(scale_matrix(mat, 2.0))
 | `just py-typecheck` | Run mypy strict type checking on Python code |
 | `just cpp-format` | Auto-format C++ code |
 | `just cpp-format-check` | Check C++ formatting |
+| `just cpp-tidy` | Run clang-tidy |
 | `just cpp-docs` | Generate C++ API documentation (Doxygen) |
 | `just py-docs` | Generate Python API documentation (Sphinx) |
 | `just clean` | Remove all build artifacts |
