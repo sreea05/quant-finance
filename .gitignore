@@ -1,2 +1,4 @@
 # cibuildwheel output
 wheelhouse/
+# Assembled documentation site (docs workflow)
+site/
