@@ -13,6 +13,11 @@ def test_get_returns_same_instance() -> None:
     assert Logger.get() is Logger.get()
 
 
+def test_direct_construction_is_rejected() -> None:
+    with pytest.raises(TypeError, match=r"Logger\.get\(\)"):
+        Logger()
+
+
 def test_get_level_returns_level_enum() -> None:
     assert isinstance(Logger.get().get_level(), Level)
 
