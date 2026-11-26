@@ -43,30 +43,39 @@ quant-finance/
 ├── cpp/                        # Standalone C++ project
 │   ├── CMakeLists.txt          # Root — project settings, vcpkg toolchain, subdirectories
 │   ├── CMakePresets.json       # Presets: release and debug (with coverage)
-│   ├── vcpkg.json              # C++ dependencies: gtest
-│   ├── docs/               # Docs config: Doxygen + Sphinx/Breathe source
+│   ├── vcpkg.json              # C++ dependencies: boost-math, eigen3, gtest, spdlog
+│   ├── docs/
 │   │   ├── Doxyfile            # Doxygen configuration for C++ API docs
-│   │   ├── conf.py
-│   │   ├── index.rst
-│   │   └── api.rst
-│   ├── gcovr_templates/        # Custom gcovr HTML templates (decision coverage)
+│   │   └── WRITING_DOCS.md     # How to write Doxygen comments
+│   ├── gcovr/
+│   │   ├── gcovr.cfg           # Coverage exclusions
+│   │   └── templates/          # Custom gcovr HTML templates (decision coverage)
+│   ├── gdb/
+│   │   └── eigen_printers.py   # gdb pretty printers for Eigen types
 │   ├── lib/
 │   │   ├── CMakeLists.txt      # quant_finance static library
 │   │   ├── inc/quant_finance/
-│   │   │   └── quant_finance.hpp
+│   │   │   ├── example.hpp     # example::scale_matrix
+│   │   │   ├── groups.hpp      # Doxygen group definitions
+│   │   │   ├── logger.hpp      # qf::logger (spdlog-backed singleton)
+│   │   │   └── math/types.hpp  # qf::math vector/matrix aliases
 │   │   ├── src/
-│   │   │   └── quant_finance.cpp
+│   │   │   ├── example.cpp
+│   │   │   └── logger.cpp
 │   │   └── tests/
 │   │       ├── CMakeLists.txt
 │   │       ├── unit/
 │   │       │   ├── CMakeLists.txt
-│   │       │   └── test_quant_finance.cpp
+│   │       │   ├── test_example.cpp
+│   │       │   └── test_logger.cpp
 │   │       └── integration/
 │   │           ├── CMakeLists.txt
-│   │           └── test_quant_finance_integration.cpp
+│   │           └── test_example.cpp
 │   └── bindings/
 │       ├── CMakeLists.txt      # _core pybind11 module (finds Python + pybind11)
-│       └── bindings.cpp
+│       ├── main.cpp            # PYBIND11_MODULE entry point
+│       ├── inc/                # One header per bound submodule
+│       └── src/                # root.cpp, example.cpp, logger.cpp
 │
 └── python/                     # Python package (uv src layout)
     ├── pyproject.toml          # scikit-build-core backend; cmake + ninja + pybind11 dev deps
@@ -78,10 +87,12 @@ quant-finance/
     │   └── api.rst
     ├── src/
     │   └── quant_finance/
-    │       ├── __init__.py     # Re-exports from _core
-    │       └── math.py
+    │       ├── __init__.py
+    │       ├── example.py      # Wrapper around _core.example
+    │       └── logger.py       # Wrapper around _core.logger
     └── tests/
         ├── unit/
+        │   ├── test_logger.py
         │   └── test_quant_finance.py        # Unit tests (individual functions)
         └── integration/
             └── test_quant_finance.py        # Integration tests (module-level)
