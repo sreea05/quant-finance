@@ -4,7 +4,7 @@
 
 void add_logger(py::module_& parent)
 {
-    py::module_ logger = parent.def_submodule("logger", "Logger");
+    const py::module_ logger = parent.def_submodule("logger", "Logger");
 
     py::class_<qf::logger>(logger, "logger")
         .def_static("get", &qf::logger::get, py::return_value_policy::reference)

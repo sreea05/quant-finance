@@ -19,7 +19,7 @@ TEST(example, scale_matrix)
                     35, 40, 45;
     // clang-format on
 
-    qf::math::matrix result = qf::example::scale_matrix(mat, 5);
+    const qf::math::matrix result = qf::example::scale_matrix(mat, 5);
     EXPECT_TRUE(result.isApprox(expected));
 }
 
@@ -31,7 +31,7 @@ TEST(example, scale_matrix_by_zero)
            3, 4;
     // clang-format on
 
-    qf::math::matrix result = qf::example::scale_matrix(mat, 0);
+    const qf::math::matrix result = qf::example::scale_matrix(mat, 0);
     EXPECT_TRUE(result.isZero());
 }
 
@@ -43,6 +43,6 @@ TEST(example, scale_matrix_by_one)
            3.5, 4.5;
     // clang-format on
 
-    qf::math::matrix result = qf::example::scale_matrix(mat, 1);
+    const qf::math::matrix result = qf::example::scale_matrix(mat, 1);
     EXPECT_TRUE(result.isApprox(mat));
 }
