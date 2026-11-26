@@ -89,9 +89,12 @@ def test_forwarding_can_be_disabled(
 def test_forwarding_from_other_threads(caplog: pytest.LogCaptureFixture) -> None:
     Logger.get().set_level(Level.INFO)
     with caplog.at_level(logging.INFO, logger=PYTHON_LOGGER_NAME):
-        threads = [
-            threading.Thread(target=lambda: [_CPP.info("x") for _ in range(100)]) for _ in range(4)
-        ]
+
+        def worker() -> None:
+            for _ in range(100):
+                _CPP.info("x")
+
+        threads = [threading.Thread(target=worker) for _ in range(4)]
         for t in threads:
             t.start()
         for t in threads:
