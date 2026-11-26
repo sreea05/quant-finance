@@ -1,5 +1,7 @@
 # --- Dependencies (only needed for the bindings target) ---
-find_package(Python REQUIRED COMPONENTS Interpreter Development)
+# Development.Module (not Development): extension modules must not link libpython,
+# which manylinux images deliberately do not provide.
+find_package(Python REQUIRED COMPONENTS Interpreter Development.Module)
 
 # pybind11 is installed via `uv sync --group dev` (pip package).
 # Resolve its CMake config dir from the Python package.
