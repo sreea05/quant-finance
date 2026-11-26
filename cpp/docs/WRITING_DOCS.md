@@ -60,7 +60,7 @@ Add a new `@defgroup` block there when you need a completely new category.
 just cpp-docs
 ```
 
-Open `cpp/docs/html/index.html` in a browser to review.
+Open `cpp/docs/build/index.html` in a browser to review.
 
 ---
 
