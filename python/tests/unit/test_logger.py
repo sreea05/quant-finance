@@ -29,7 +29,6 @@ def test_set_level_rejects_invalid_value(value: int) -> None:
     with pytest.raises(ValueError, match="Invalid log level"):
         Logger.get().set_level(value)  # type: ignore[arg-type]
     assert Logger.get().get_level() == Level.WARN
-    Logger.get().set_level(Level.OFF)
 
 
 @pytest.mark.parametrize("level", list(Level))
@@ -60,7 +59,6 @@ def test_cpp_messages_reach_python_logging(
     assert [(r.name, r.levelno, r.getMessage()) for r in caplog.records] == [
         (PYTHON_LOGGER_NAME, python_level, f"{method} message")
     ]
-    Logger.get().set_level(Level.OFF)
 
 
 def test_cpp_level_filters_before_python_logging(caplog: pytest.LogCaptureFixture) -> None:
@@ -69,7 +67,6 @@ def test_cpp_level_filters_before_python_logging(caplog: pytest.LogCaptureFixtur
         _CPP.info("hidden")
         _CPP.warn("shown")
     assert [r.getMessage() for r in caplog.records] == ["shown"]
-    Logger.get().set_level(Level.OFF)
 
 
 def test_forwarding_can_be_disabled(
@@ -80,8 +77,6 @@ def test_forwarding_can_be_disabled(
     with caplog.at_level(TRACE, logger=PYTHON_LOGGER_NAME):
         _CPP.info("to stderr")
         _CPP.flush()
-    Logger.get().forward_to_python_logging()
-    Logger.get().set_level(Level.OFF)
     assert caplog.records == []
     assert "[quant_finance] [info] to stderr" in capfd.readouterr().err
 
@@ -96,5 +91,4 @@ def test_forwarding_from_other_threads(caplog: pytest.LogCaptureFixture) -> None
             t.start()
         for t in threads:
             t.join()
-    Logger.get().set_level(Level.OFF)
     assert len(caplog.records) == 400
