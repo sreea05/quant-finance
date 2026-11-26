@@ -27,6 +27,13 @@ dev = [
     "sphinx-autodoc-typehints==3.9.11",
 ]
 
+[tool.uv]
+# Do not install the project itself into the venv. An editable scikit-build-core
+# install compiles its own _core into site-packages at `uv sync` time and shadows
+# the extension that `just cpp-build-*` copies into src/, so tests would silently
+# run against a stale build. Development imports resolve via src/ instead.
+package = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
