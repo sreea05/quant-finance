@@ -1,16 +1,13 @@
 #include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include <gtest/gtest.h>
-#include <spdlog/spdlog.h>
 
 #include "quant_finance/logger.hpp"
 
 using qf::logger;
-
-static void flush_spdlog()
-{
-    spdlog::get("quant_finance")->flush();
-}
 
 TEST(logger, singleton_returns_same_instance)
 {
@@ -106,7 +103,6 @@ TEST(logger, each_log_method_emits_its_message)
     {
         testing::internal::CaptureStderr();
         (logger::get().*c.method)(c.msg);
-        flush_spdlog();
         const std::string output = testing::internal::GetCapturedStderr();
         EXPECT_NE(output.find(c.msg), std::string::npos) << "Message not found: " << c.msg;
     }
@@ -119,7 +115,6 @@ TEST(logger, messages_below_active_level_are_suppressed)
     testing::internal::CaptureStderr();
     logger::get().info("should not appear");
     logger::get().debug("also hidden");
-    flush_spdlog();
     const std::string output = testing::internal::GetCapturedStderr();
     EXPECT_EQ(output.find("should not appear"), std::string::npos);
     EXPECT_EQ(output.find("also hidden"), std::string::npos);
@@ -134,11 +129,89 @@ TEST(logger, only_messages_at_or_above_level_appear)
     logger::get().info("hidden info");
     logger::get().warn("visible warn");
     logger::get().error("visible error");
-    flush_spdlog();
     const std::string output = testing::internal::GetCapturedStderr();
     EXPECT_EQ(output.find("hidden debug"), std::string::npos);
     EXPECT_EQ(output.find("hidden info"), std::string::npos);
     EXPECT_NE(output.find("visible warn"), std::string::npos);
     EXPECT_NE(output.find("visible error"), std::string::npos);
     logger::get().set_level(logger::level::OFF);
+}
+
+TEST(logger, default_output_is_formatted_on_stderr)
+{
+    logger::get().set_level(logger::level::INFO);
+    testing::internal::CaptureStderr();
+    logger::get().info("to stderr");
+    logger::get().flush();
+    const std::string output = testing::internal::GetCapturedStderr();
+    EXPECT_NE(output.find("[quant_finance] [info] to stderr"), std::string::npos) << output;
+    logger::get().set_level(logger::level::OFF);
+}
+
+TEST(logger, callback_receives_level_and_message_instead_of_stderr)
+{
+    std::vector<std::pair<logger::level, std::string>> received;
+    logger::get().set_callback(
+        [&received](logger::level lvl, const std::string& msg)
+        {
+            received.emplace_back(lvl, msg);
+        }
+    );
+    logger::get().set_level(logger::level::TRACE);
+
+    testing::internal::CaptureStderr();
+    logger::get().trace("t");
+    logger::get().debug("d");
+    logger::get().info("i");
+    logger::get().warn("w");
+    logger::get().error("e");
+    logger::get().critical("c");
+    const std::string output = testing::internal::GetCapturedStderr();
+
+    logger::get().set_callback({});
+    logger::get().set_level(logger::level::OFF);
+
+    const std::vector<std::pair<logger::level, std::string>> expected = {
+        {   logger::level::TRACE, "t"},
+        {   logger::level::DEBUG, "d"},
+        {    logger::level::INFO, "i"},
+        {    logger::level::WARN, "w"},
+        {     logger::level::ERR, "e"},
+        {logger::level::CRITICAL, "c"},
+    };
+    EXPECT_EQ(received, expected);
+    EXPECT_TRUE(output.empty()) << output;
+}
+
+TEST(logger, callback_respects_active_level)
+{
+    std::vector<std::string> received;
+    logger::get().set_callback(
+        [&received](logger::level, const std::string& msg)
+        {
+            received.push_back(msg);
+        }
+    );
+    logger::get().set_level(logger::level::WARN);
+    logger::get().info("hidden");
+    logger::get().warn("shown");
+    logger::get().set_callback({});
+    logger::get().set_level(logger::level::OFF);
+    EXPECT_EQ(received, std::vector<std::string> {"shown"});
+}
+
+TEST(logger, empty_callback_restores_stderr)
+{
+    logger::get().set_callback(
+        [](logger::level, const std::string&)
+        {
+        }
+    );
+    logger::get().set_callback({});
+    logger::get().set_level(logger::level::INFO);
+    testing::internal::CaptureStderr();
+    logger::get().info("back on stderr");
+    const std::string output = testing::internal::GetCapturedStderr();
+    logger::get().set_level(logger::level::OFF);
+    EXPECT_NE(output.find("back on stderr"), std::string::npos) << output;
 }

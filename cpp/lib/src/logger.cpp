@@ -1,12 +1,79 @@
+#include <cstdio>
+#include <memory>
+#include <mutex>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 #include <spdlog/logger.h>
-#include <spdlog/sinks/stdout_sinks.h> // stderr_logger_mt
+#include <spdlog/pattern_formatter.h>
+#include <spdlog/sinks/sink.h>
 
 #include "quant_finance/logger.hpp"
 
 using namespace qf;
+
+/// @cond INTERNAL
+/**
+ * Sink that writes formatted messages to stderr, or forwards them to a user
+ * callback when one is set. The callback is copied under the lock and invoked
+ * after releasing it, so a callback that blocks (e.g. acquiring the Python GIL)
+ * cannot deadlock against another thread that is logging.
+ */
+class logger::sink final : public spdlog::sinks::sink
+{
+  public:
+    sink() :
+        m_formatter(std::make_unique<spdlog::pattern_formatter>())
+    {
+    }
+
+    void log(const spdlog::details::log_msg& msg) override
+    {
+        callback cb;
+        {
+            const std::lock_guard lock(m_mutex);
+            cb = m_callback;
+            if (!cb)
+            {
+                spdlog::memory_buf_t formatted;
+                m_formatter->format(msg, formatted);
+                std::fwrite(formatted.data(), 1, formatted.size(), stderr);
+                return;
+            }
+        }
+        // logger::level mirrors spdlog::level::level_enum numerically.
+        cb(static_cast<logger::level>(msg.level), std::string(msg.payload.data(), msg.payload.size()));
+    }
+
+    void flush() override
+    {
+        std::fflush(stderr);
+    }
+
+    void set_pattern(const std::string& pattern) override
+    {
+        set_formatter(std::make_unique<spdlog::pattern_formatter>(pattern));
+    }
+
+    void set_formatter(std::unique_ptr<spdlog::formatter> sink_formatter) override
+    {
+        const std::lock_guard lock(m_mutex);
+        m_formatter = std::move(sink_formatter);
+    }
+
+    void set_callback(callback cb)
+    {
+        const std::lock_guard lock(m_mutex);
+        m_callback = std::move(cb);
+    }
+
+  private:
+    std::mutex m_mutex;
+    std::unique_ptr<spdlog::formatter> m_formatter;
+    callback m_callback;
+};
+/// @endcond
 
 logger& logger::get()
 {
@@ -14,11 +81,24 @@ logger& logger::get()
     return instance;
 }
 
+// The spdlog logger is deliberately not registered in spdlog's global registry,
+// so the name cannot clash with another copy of this library or the host program.
 logger::logger() :
-    m_logger(spdlog::stderr_logger_mt("quant_finance"))
+    m_sink(std::make_shared<sink>()),
+    m_logger(std::make_shared<spdlog::logger>("quant_finance", m_sink))
 {
     set_level(level::OFF);
-    m_logger->set_pattern("[%Y-%m-%d %H:%M:%S] [%l] %v");
+    m_sink->set_pattern("[%Y-%m-%d %H:%M:%S] [%n] [%l] %v");
+}
+
+void logger::flush() const
+{
+    m_logger->flush();
+}
+
+void logger::set_callback(callback cb)
+{
+    m_sink->set_callback(std::move(cb));
 }
 
 void logger::set_level(const level log_level)
