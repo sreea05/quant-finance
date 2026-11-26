@@ -343,7 +343,7 @@ All workflows run on pull requests and pushes to `main`. Every action is pinned 
 - **`wheels.yml`**: builds and tests wheels on Linux (x86_64, aarch64), macOS (arm64, x86_64) and Windows. Pushing a `vX.Y.Z` tag that matches the project version publishes them to PyPI (trusted publishing) and creates a GitHub release.
 - **`docs.yml`**: builds the C++ and Python docs (warnings are errors) and deploys them to GitHub Pages from `main`.
 
-vcpkg binary packages and uv downloads are cached between runs. The release process and one-time repository setup are described in [CONTRIBUTING.md](CONTRIBUTING.md#releasing).
+vcpkg binary packages and uv downloads are cached between runs. The release process and one-time repository setup are described in [docs/maintenance.md](docs/maintenance.md#cut-a-release).
 
 ## Usage
 

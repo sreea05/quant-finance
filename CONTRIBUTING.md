@@ -1,38 +1,28 @@
 # Contributing
 
-## Development setup
+## Where to start
 
-Prerequisites are listed in the [README](README.md#prerequisites). Then:
+| You want to… | Read |
+|--------------|------|
+| Write code: architecture, daily loop, adding a feature end to end | [docs/developing.md](docs/developing.md) |
+| Know what tooling exists and what each check does | [docs/infrastructure.md](docs/infrastructure.md) |
+| Maintain the tooling: releases, dependency bumps, Python versions, CI breakage | [docs/maintenance.md](docs/maintenance.md) |
+
+Quick setup:
 
 ```bash
 export VCPKG_ROOT=/path/to/vcpkg   # any checkout; versions are pinned by cpp/vcpkg.json
 just install                       # Python venv, C++ packages, pre-commit hook
-just cpp-test-release              # build + C++ tests
-just py-test-release               # Python tests against the fresh extension
+just cpp-test-release py-test-release
 ```
-
-The project itself is not installed into `python/.venv`. Python imports resolve
-from `python/src/`, where `just cpp-build-*` copies the compiled extension. For
-an ad-hoc interpreter use `cd python && PYTHONPATH=src uv run python`.
 
 ## Before opening a pull request
 
-The pre-commit hook checks formatting and lint on every commit. CI additionally
-runs the following; run them locally when you touch the relevant code:
-
-| Check | Command |
-|-------|---------|
-| C++ tests (release + debug) | `just cpp-test-release`, `just cpp-test-debug` |
-| C++ coverage (100% line/branch/decision) | `just cpp-test-coverage` |
-| Python coverage (100% line/branch) | `just py-test-coverage` |
-| Sanitizers | `just cpp-test-asan`, `just cpp-test-tsan` |
-| clang-tidy | `just cpp-tidy` |
-| Type checking | `just py-typecheck` |
-| Type stubs match the extension | `just py-stubs-check` |
-| Installed CMake package works | `just cpp-test-install` |
-| Docs build without warnings | `just cpp-docs`, `just py-docs` |
-
-Compiler warnings are errors in the CMake presets.
+The pre-commit hook checks formatting and lint on every commit. Before pushing,
+run the checks CI runs. The command is in
+[step 9 of the development walkthrough](docs/developing.md#9-final-check-and-commit),
+and the full list is under
+[quality gates](docs/infrastructure.md#quality-gates).
 
 ## Conventions
 
@@ -68,29 +58,5 @@ and flows into the wheel metadata, `quant_finance.__version__` and
   `warnings.warn(..., DeprecationWarning, stacklevel=2)` in Python), list it in
   the changelog, and keep it for at least one minor release before removal.
 
-## Releasing
-
-1. Bump `project(... VERSION ...)` in `cpp/CMakeLists.txt`.
-2. Run `just py-stubs` (the stubs record `__version__`).
-3. Move the `Unreleased` entries in [CHANGELOG.md](CHANGELOG.md) under the new
-   version and date.
-4. Merge to `main`, then tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-
-The `Wheels` workflow checks the tag matches the project version, builds wheels
-for all platforms, publishes them to PyPI and creates the GitHub release.
-
-One-time repository setup for releases and docs:
-
-- PyPI: add a [trusted publisher](https://docs.pypi.org/trusted-publishers/) for
-  this repository, workflow `wheels.yml`, environment `pypi`.
-- GitHub: create the `pypi` environment; set **Settings → Pages → Source** to
-  **GitHub Actions**; enable private vulnerability reporting.
-
-## Updating dependencies
-
-- **Python** packages and **GitHub Actions** are updated by Dependabot.
-- **vcpkg** packages are pinned by `builtin-baseline` in `cpp/vcpkg.json`.
-  To update, set it to a newer commit of
-  [microsoft/vcpkg](https://github.com/microsoft/vcpkg) (at least two weeks old),
-  run `just install` and the full test suite, and note the update in the
-  changelog.
+Releases and dependency updates are covered in
+[docs/maintenance.md](docs/maintenance.md).
