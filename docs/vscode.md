@@ -47,9 +47,8 @@ Either run `just cpp-build-debug` / `just cpp-build-release` in the terminal, or
 use CMake Tools: pick the `debug` or `release` preset in the status bar, then
 click **Build** (or press F7).
 
-Building also copies the Python extension (`_core`) into
-`python/src/quant_finance/`. The most recent build wins, so after a release
-build, Python runs the release extension.
+Building also updates the extension that Python imports; see
+[How Python gets the C++ code](developing.md#how-python-gets-the-c-code).
 
 ## Running tests
 
