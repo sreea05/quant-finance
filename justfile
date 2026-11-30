@@ -18,9 +18,9 @@ install:
 
 # ── All checks ────────────────────────────────────────────────────────────────
 
-# Run every check CI runs; do this before opening a pull request. The debug
-# build (coverage) runs before the release build, so the Python tests use the
-# release extension.
+# The debug build (coverage) runs before the release build, so the Python
+# tests use the release extension.
+[doc("Run every check CI runs; do this before opening a pull request")]
 check: cpp-format-check py-format-check py-lint-check py-typecheck cpp-test-coverage cpp-test-release cpp-tidy py-stubs-check py-test-release py-test-coverage cpp-test-install cpp-test-asan cpp-test-tsan cpp-docs py-docs
 
 # ── C++ build ─────────────────────────────────────────────────────────────────
