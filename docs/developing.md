@@ -103,7 +103,8 @@ just cpp-test-coverage    # must stay at 100%
 ### 3. Expose it to Python
 
 - **Header:** `cpp/bindings/inc/pricing.hpp`, declaring
-  `void add_pricing(py::module_& parent);`. Copy `example.hpp` as a template.
+  `void add_pricing(py::module_& parent);`. Copy
+  `cpp/bindings/inc/example.hpp` as a template.
 - **Binding:** `cpp/bindings/src/pricing.cpp`:
 
   ```cpp
