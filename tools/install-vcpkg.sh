@@ -22,9 +22,6 @@ fi
 git -C "$dest" fetch --quiet origin "$baseline"
 git -C "$dest" checkout --quiet "$baseline"
 
-case "$(uname -s)" in
-    MINGW* | MSYS* | CYGWIN*) (cd "$dest" && cmd //c bootstrap-vcpkg.bat -disableMetrics) ;;
-    *) "$dest/bootstrap-vcpkg.sh" -disableMetrics ;;
-esac
+"$dest/bootstrap-vcpkg.sh" -disableMetrics
 
 echo "vcpkg ready at $dest (baseline $baseline)"
