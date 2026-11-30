@@ -95,9 +95,13 @@ lint job. If you drop it, pick a new one and change it everywhere at once:
 
 ## One-time setup
 
-- **GitHub → Settings → Branches:** add a branch protection rule (or ruleset)
-  for `main` that requires a pull request and the `CI`, `Wheels` and `Docs`
-  checks to pass. Without it, CI reports failures but does not block merging.
+- **GitHub → Settings → Rules → Rulesets → New ruleset → Import a ruleset:**
+  import `.github/rulesets/main.json`. GitHub does not read the file by itself.
+  It makes `main` accept changes only through pull requests, merged by squash
+  or rebase, with no direct, force or deleting pushes and no bypass. After
+  changing the file, delete the old ruleset on GitHub and import it again.
+  It does not yet require CI to pass, so a pull request with failing checks
+  can still be merged.
 - **GitHub → Settings → Pages:** set **Source** to **GitHub Actions**, so the docs site can deploy.
 - **GitHub → Settings → Security:** enable private vulnerability reporting.
 
