@@ -16,8 +16,9 @@ All notable changes to this project are documented here. The format follows
 - Type stubs for `quant_finance._core` and a `py.typed` marker.
 - CMake install rules and `find_package(quant_finance)` support for C++ consumers.
 - `QF_BUILD_BINDINGS` and `QF_WARNINGS_AS_ERRORS` CMake options.
-- Wheels for Linux (manylinux x86_64/aarch64), macOS (arm64/x86_64) and Windows,
-  CPython 3.12–3.14, published to PyPI from version tags.
+- Local package builds: `just cpp-build-pkg`, `just py-build-pkg` and
+  `just py-build-wheels` (portable wheels for Linux, macOS and Windows,
+  CPython 3.12–3.14). Nothing is published.
 - CI: GCC/Clang × Python 3.12–3.14 matrix, ASan/UBSan/TSan, clang-tidy, docs
   build and GitHub Pages deployment, Dependabot.
 - `SECURITY.md`, `CONTRIBUTING.md`, this changelog.
