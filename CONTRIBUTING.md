@@ -4,7 +4,7 @@ Start with [docs/developing.md](docs/developing.md).
 
 ## Before opening a pull request
 
-Run the checks listed in [docs/infrastructure.md](docs/infrastructure.md#checks).
+Run the checks listed in [docs/tooling.md](docs/tooling.md#checks).
 CI runs them all on every pull request. Once branch protection is enabled
 (see [one-time setup](docs/maintenance.md#one-time-setup)), a pull request
 cannot be merged until they pass.

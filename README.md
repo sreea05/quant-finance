@@ -53,14 +53,14 @@ target_link_libraries(my_app PRIVATE quant_finance::quant_finance)
 ```
 
 Tested on CPython 3.12–3.14. Packages are not published; build them locally
-(see [packaging](docs/infrastructure.md#packaging)).
+(see [packaging](docs/tooling.md#packaging)).
 
 ## Documentation
 
 | I want to… | Read |
 |------------|------|
 | Write code in this repository | [docs/developing.md](docs/developing.md) |
-| Understand the tooling (build, checks, CI) | [docs/infrastructure.md](docs/infrastructure.md) |
+| Understand the tooling (build, checks, CI) | [docs/tooling.md](docs/tooling.md) |
 | Keep the repository healthy (updates, versions) | [docs/maintenance.md](docs/maintenance.md) |
 | Know the conventions and versioning rules | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | See what changed | [CHANGELOG.md](CHANGELOG.md) |
