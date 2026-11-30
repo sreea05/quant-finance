@@ -33,6 +33,9 @@ Everything else (CMake, Ninja, clang-format, pytest, …) is installed for you
 into `python/.venv`.
 
 ```bash
+git clone https://github.com/sreea05/quant-finance.git
+cd quant-finance
+
 # 1. Install vcpkg at the version this repository pins (any directory works)
 tools/install-vcpkg.sh ~/vcpkg
 export VCPKG_ROOT=~/vcpkg          # also add this line to ~/.profile
@@ -44,6 +47,18 @@ just py-test-release
 ```
 
 Run `just` on its own to list every available command.
+
+### New here? Read these next, in order
+
+1. [docs/developing.md](docs/developing.md): how the repository is laid out
+   and how to add a feature.
+2. [CONTRIBUTING.md](CONTRIBUTING.md): the rules every change follows, and how
+   to open a pull request.
+3. [docs/tooling.md](docs/tooling.md): what each tool does, and what to do when
+   something fails.
+4. [docs/vscode.md](docs/vscode.md), if you use VS Code.
+
+The [Documentation](#documentation) table below is for looking things up later.
 
 ## Usage
 
