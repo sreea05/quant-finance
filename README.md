@@ -45,7 +45,13 @@ Run `just` on its own to list every available command.
 
 ## Usage
 
-Python:
+Python. Build a wheel, then install it into any environment that uses the same
+Python version as `python/.venv`:
+
+```bash
+just py-build-pkg
+pip install python/dist/quant_finance-*.whl
+```
 
 ```python
 from quant_finance.example import scale_matrix
@@ -53,7 +59,8 @@ from quant_finance.example import scale_matrix
 scale_matrix([[1.0, 2.0], [3.0, 4.0]], 2.0)   # array([[2., 4.], [6., 8.]])
 ```
 
-C++ (build the package with `just cpp-build-pkg`, then add `cpp/dist` to `CMAKE_PREFIX_PATH`):
+C++. Build the package with `just cpp-build-pkg`, then add both `cpp/dist` and
+`cpp/vcpkg_installed/<triplet>` (for Eigen and spdlog) to `CMAKE_PREFIX_PATH`:
 
 ```cmake
 find_package(quant_finance CONFIG REQUIRED)
