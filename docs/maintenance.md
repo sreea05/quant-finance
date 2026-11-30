@@ -11,7 +11,7 @@ The routine tasks that keep this repository healthy.
 | Update tools Dependabot can't | Every few months | [Manual versions](#manual-versions) |
 | Add a new Python version | Each October, when CPython releases one | [Python versions](#python-versions) |
 | Drop an old Python version | When it reaches end of life | [Python versions](#python-versions) |
-| Release | When you want to publish | [Release](#release) |
+| Change the version | When you decide to | [Version](#version) |
 
 Only adopt new versions that are **at least two weeks old**. Dependabot already
 waits 14 days.
@@ -71,29 +71,17 @@ Then run `cd python && uv lock`.
 Either way, update the supported versions in `README.md` and add a line to
 `CHANGELOG.md`.
 
-## Release
+## Version
 
 1. Set the new version in `project(quant_finance VERSION x.y.z)` in
    `cpp/CMakeLists.txt`.
-2. Run `just py-stubs`; the stubs contain the version.
-3. In `CHANGELOG.md`, rename `Unreleased` to `x.y.z - <date>`.
-4. Merge these changes to `main`.
-5. Tag and push:
+2. Run `just py-stubs`, because the stubs contain the version.
+3. In `CHANGELOG.md`, rename `Unreleased` to `x.y.z - <date>` and start a new
+   `Unreleased` section.
 
-   ```bash
-   git tag vx.y.z
-   git push origin vx.y.z
-   ```
+## One-time setup
 
-CI then builds the wheels, publishes them to PyPI and creates the GitHub
-release.
-
-### One-time setup (before the first release)
-
-- **PyPI:** add a [trusted publisher](https://docs.pypi.org/trusted-publishers/):
-  this repository, workflow `wheels.yml`, environment `pypi`.
-- **GitHub → Settings → Environments:** create `pypi`.
-- **GitHub → Settings → Pages:** set **Source** to **GitHub Actions**.
+- **GitHub → Settings → Pages:** set **Source** to **GitHub Actions**, so the docs site can deploy.
 - **GitHub → Settings → Security:** enable private vulnerability reporting.
 
 ## When CI fails without a code change
@@ -104,4 +92,3 @@ release.
 | `py-stubs-check` fails | Run `just py-stubs` and commit. |
 | `uv lock --check` fails | Run `cd python && uv lock` and commit. |
 | vcpkg download errors | Re-run the job. If it keeps failing, delete the cache under **Actions → Caches**. |
-| Release: tag does not match version | Delete the tag, fix the version in `cpp/CMakeLists.txt`, tag again. |
