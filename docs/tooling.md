@@ -85,9 +85,6 @@ other repository.
 
 ## Editor (VS Code)
 
-Open the repository folder and install the recommended extensions. Then:
-
-- **C++ tests** appear in the Testing panel and can be debugged with one click.
-- **C++ called from Python:** use the **Attach to pybind11 extension** launch
-  configuration to debug it.
-- **Formatting** happens on save.
+The repository includes VS Code settings in `.vscode/`. See
+[vscode.md](vscode.md) for setup, running and debugging tests (C++ TestMate),
+and inspecting Eigen matrices in the debugger.

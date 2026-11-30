@@ -151,8 +151,11 @@ a pull request; CI runs every check.
 
 ## Debugging
 
-- **A C++ test:** in VS Code's Testing panel, right-click the test and choose
-  **Debug**.
+The VS Code steps below are explained in more detail in
+[vscode.md](vscode.md).
+
+- **A C++ test:** run `just cpp-build-debug`, then in VS Code's Testing panel
+  right-click the test under `[debug]` and choose **Debug Test**.
 - **C++ called from Python:**
   1. Run `just cpp-build-debug`.
   2. Start Python: `cd python && PYTHONPATH=src uv run python`.
