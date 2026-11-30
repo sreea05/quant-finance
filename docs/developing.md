@@ -41,42 +41,6 @@ This means:
 - **The package is not installed into `python/.venv`.** This is deliberate: an
   installed copy would hide the one you just built.
 
-## Passing arrays between C++ and Python
-
-Vectors and matrices cross between C++ and Python **without being copied**:
-
-| Direction | How | Result |
-|-----------|-----|--------|
-| Python → C++ | The function takes `const qf::math::matrix_cref&` (or `vector_cref`); the binding marks the argument `.noconvert()` | C++ reads the numpy array's memory in place |
-| C++ → Python | The function returns `qf::math::matrix` (or `vector`) by value | The numpy array takes over the buffer C++ allocated |
-
-This works because `qf::math::matrix` is row-major, the same layout as a numpy
-array. The conditions:
-
-- **Python callers pass C-contiguous `float64` numpy arrays.** That is numpy's
-  default (`np.array(...)`, `np.zeros(...)`, row slices like `a[1:3]`). Lists,
-  other dtypes, Fortran-ordered arrays, transposes and column slices like
-  `a[:, 1:3]` raise `TypeError`, because passing them would need a copy.
-  `np.ascontiguousarray(a, dtype=np.float64)` converts them, as an explicit
-  copy.
-- **Without `.noconvert()`, pybind11 silently copies** any array that does not
-  fit, so every vector and matrix argument needs it.
-- **Inputs are read-only views.** A function that releases the GIL reads the
-  array while other Python threads run, so callers must not modify it during
-  the call.
-
-To give Python a view of a matrix that a C++ object keeps (rather than a new
-result), return a `const` reference with
-`py::return_value_policy::reference_internal`. numpy then shows the C++ memory
-read-only, and keeps the object alive while the array exists:
-
-```cpp
-.def("weights", &portfolio::weights, py::return_value_policy::reference_internal)
-```
-
-`python/tests/unit/test_quant_finance.py` tests both directions for
-`scale_matrix`; copy its zero-copy tests for new functions.
-
 ## Everyday commands
 
 ```bash
@@ -196,6 +160,42 @@ Comments and docstrings follow [writing-docs.md](writing-docs.md).
 
 Commit each step separately, for example `C++: Add pricing.price`. Push and open
 a pull request; CI runs every check.
+
+## Passing arrays between C++ and Python
+
+Vectors and matrices cross between C++ and Python **without being copied**:
+
+| Direction | How | Result |
+|-----------|-----|--------|
+| Python → C++ | The function takes `const qf::math::matrix_cref&` (or `vector_cref`); the binding marks the argument `.noconvert()` | C++ reads the numpy array's memory in place |
+| C++ → Python | The function returns `qf::math::matrix` (or `vector`) by value | The numpy array takes over the buffer C++ allocated |
+
+This works because `qf::math::matrix` is row-major, the same layout as a numpy
+array. The conditions:
+
+- **Python callers pass C-contiguous `float64` numpy arrays.** That is numpy's
+  default (`np.array(...)`, `np.zeros(...)`, row slices like `a[1:3]`). Lists,
+  other dtypes, Fortran-ordered arrays, transposes and column slices like
+  `a[:, 1:3]` raise `TypeError`, because passing them would need a copy.
+  `np.ascontiguousarray(a, dtype=np.float64)` converts them, as an explicit
+  copy.
+- **Without `.noconvert()`, pybind11 silently copies** any array that does not
+  fit, so every vector and matrix argument needs it.
+- **Inputs are read-only views.** A function that releases the GIL reads the
+  array while other Python threads run, so callers must not modify it during
+  the call.
+
+To give Python a view of a matrix that a C++ object keeps (rather than a new
+result), return a `const` reference with
+`py::return_value_policy::reference_internal`. numpy then shows the C++ memory
+read-only, and keeps the object alive while the array exists:
+
+```cpp
+.def("weights", &portfolio::weights, py::return_value_policy::reference_internal)
+```
+
+`python/tests/unit/test_quant_finance.py` tests both directions for
+`scale_matrix`; copy its zero-copy tests for new functions.
 
 ## Debugging
 
