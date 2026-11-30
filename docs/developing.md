@@ -251,7 +251,7 @@ read-only, and keeps the object alive while the array exists:
 ## Debugging
 
 - **In VS Code** (C++ tests, C++ called from Python, viewing Eigen matrices):
-  see [vscode.md](vscode.md#running-tests).
+  see [vscode.md](vscode.md).
 - **Crashes or races:** run `just cpp-test-asan` or `just cpp-test-tsan`.
 - **C++ log messages:** turn them on from Python:
 
