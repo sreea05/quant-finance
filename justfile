@@ -132,6 +132,7 @@ py-test-coverage: cpp-build-release
 
 # Build a Python wheel for this machine into python/dist/ (local testing only)
 py-build-pkg:
+    rm -rf {{py_dir}}/dist
     cd {{py_dir}} && uv build --wheel --python .venv/bin/python
 
 # ── Type stubs ────────────────────────────────────────────────────────────────
