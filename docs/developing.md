@@ -161,16 +161,8 @@ a pull request; CI runs every check.
 
 ## Debugging
 
-The VS Code steps below are explained in more detail in
-[vscode.md](vscode.md).
-
-- **A C++ test:** run `just cpp-build-debug`, then in VS Code's Testing panel
-  right-click the test under `[debug]` and choose **Debug Test**.
-- **C++ called from Python:**
-  1. Run `just cpp-build-debug`.
-  2. Start Python: `cd python && PYTHONPATH=src uv run python`.
-  3. In VS Code, run **Attach to pybind11 extension** and pick the Python
-     process.
+- **In VS Code** (C++ tests, C++ called from Python, viewing Eigen matrices):
+  see [vscode.md](vscode.md#running-tests).
 - **Crashes or races:** run `just cpp-test-asan` or `just cpp-test-tsan`.
 - **C++ log messages:** turn them on from Python:
 
