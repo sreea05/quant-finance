@@ -34,7 +34,7 @@ One change per commit. Start the subject with the area it changes:
 | `tools:` | `tools/` and `.pre-commit-config.yaml` |
 | `vscode:` | `.vscode/` |
 
-For example: `C++: Add pricing.price`.
+For example: `C++: Add pricing.intrinsic_value`.
 
 ### C++
 
