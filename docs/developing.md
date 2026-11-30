@@ -8,7 +8,7 @@ The code has three layers. Each layer only calls the one below it.
 
 ```
 python/src/quant_finance/   Python package: what Python users import
-        │                     validates inputs, adds docstrings and type hints
+        │                     converts inputs, adds docstrings and type hints
         ▼
 cpp/bindings/               pybind11 glue: makes C++ functions callable from Python
         │                     no logic here
@@ -21,6 +21,25 @@ cpp/lib/                    C++ library: all the actual logic
 
 **Rule of thumb:** write the logic in C++, expose it with a few lines of
 binding code, then wrap it in Python.
+
+## How Python gets the C++ code
+
+Python never reads `cpp/` directly. Each C++ build (`just cpp-build-debug`,
+`just cpp-build-release`, or a build from VS Code) compiles the extension
+module `_core` and copies it into `python/src/quant_finance/`. Python then
+imports the package from `python/src`: pytest is set up to do this, and
+elsewhere you set `PYTHONPATH=src`.
+
+This means:
+
+- **Rebuild after changing C++.** The `just py-test-*` recipes build first;
+  plain `pytest`, the VS Code Testing panel and an open Python prompt do not.
+- **Restart Python after a rebuild.** A running interpreter keeps the
+  extension it loaded.
+- **The last build wins.** After `just cpp-build-debug`, Python runs the debug
+  extension until the next release build.
+- **The package is not installed into `python/.venv`.** This is deliberate: an
+  installed copy would hide the one you just built.
 
 ## Everyday commands
 
