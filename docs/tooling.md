@@ -146,3 +146,21 @@ other repository.
 The repository includes VS Code settings in `.vscode/`. See
 [vscode.md](vscode.md) for setup, running and debugging tests (C++ TestMate),
 and inspecting Eigen matrices in the debugger.
+
+## When something fails
+
+| You see | Fix |
+|---------|-----|
+| `VCPKG_ROOT: set VCPKG_ROOT to your vcpkg directory`, or CMake: `Could not find a package configuration file provided by "GTest"` | `VCPKG_ROOT` is not set in this shell. Export it (see [Getting started](../README.md#getting-started)). |
+| `The lockfile at uv.lock needs to be updated` | `python/pyproject.toml` changed without re-locking. Run `cd python && uv lock`, then commit `uv.lock`. |
+| A commit is refused: `C++ format …Failed` or `Python format …Failed` | Run `just cpp-format` / `just py-format` (and `just py-lint-fix` for lint), `git add` the changes, and commit again. |
+| `Failed minimum line coverage (got …)`, or `Required test coverage of 100% not reached` | Add tests for the uncovered lines. The report lists them: open `cpp/coverage/html/index.html` or `python/coverage/html/index.html`. |
+| `Stubs are out of date: run 'just py-stubs'` | A binding changed. Run `just py-stubs` and commit the stubs. |
+| `bound in _core.<name> but not used by <name>.py` | A binding has no Python wrapper; write one ([step 4](developing.md#4-write-the-python-wrapper)). |
+| ruff: `` `quant_finance._core` is banned `` | Use the public wrapper in `quant_finance` instead of the bindings. |
+| `is not documented` from `just cpp-docs` | Add a Doxygen comment ([writing-docs.md](writing-docs.md#c-doxygen)). |
+| `TypeError: …incompatible function arguments` when passing an array | The array would need a copy; pass a C-contiguous `float64` numpy array ([Passing arrays](developing.md#passing-arrays-between-c-and-python)). |
+| `ImportError: cannot import name … from 'quant_finance._core'` | The extension is not built. Run `just cpp-build-release`. |
+| Python does not see a C++ change | Rebuild, then restart Python ([How Python gets the C++ code](developing.md#how-python-gets-the-c-code)). |
+| `ThreadSanitizer: unexpected memory mapping` | Your kernel uses more address randomisation than TSan supports. Run `sudo sysctl vm.mmap_rnd_bits=28` (until reboot), as CI does. |
+| `python/.venv` or `cpp/vcpkg_installed` is gone after `just clean` | `just clean` deletes everything git ignores. Run `just install` again. |
