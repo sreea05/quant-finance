@@ -83,6 +83,7 @@ class Logger:
     Calling ``Logger()`` directly raises :class:`TypeError`.
 
     Example::
+
         Logger.get().set_level(Level.INFO)
     """
 
