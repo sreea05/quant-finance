@@ -7,7 +7,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Just annotate your C++ header with Doxygen comments — the build picks them
 # up automatically.  No RST or other generated files need to be edited.
-# See docs/WRITING_DOCS.md for a quick-start guide and examples.
+# See docs/writing-docs.md (repository root) for the conventions.
 # ─────────────────────────────────────────────────────────────────────────────
 
 PROJECT_NAME           = "quant_finance"

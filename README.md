@@ -77,6 +77,7 @@ Tested on CPython 3.12–3.14. Packages are not published; build them locally
 |------------|------|
 | Write code in this repository | [docs/developing.md](docs/developing.md) |
 | Set up VS Code (tests, debugging) | [docs/vscode.md](docs/vscode.md) |
+| Document my code (C++ and Python) | [docs/writing-docs.md](docs/writing-docs.md) |
 | Understand the tooling (build, checks, CI) | [docs/tooling.md](docs/tooling.md) |
 | Keep the repository healthy (updates, versions) | [docs/maintenance.md](docs/maintenance.md) |
 | Know the conventions and versioning rules | [CONTRIBUTING.md](CONTRIBUTING.md) |

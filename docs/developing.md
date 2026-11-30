@@ -150,6 +150,8 @@ just py-typecheck
 
 ### 6. Document it
 
+Comments and docstrings follow [writing-docs.md](writing-docs.md).
+
 - **Python docs:** add `.. autofunction:: quant_finance.pricing.price` to
   `python/docs/api.rst`.
 - **Changelog:** add a line under `Unreleased` in `CHANGELOG.md`.
