@@ -32,7 +32,7 @@ How to write code in this repository.
 │   ├── pyproject.toml       Python dependencies, dev tools, packaging
 │   ├── uv.lock              exact versions of the above (`uv lock` updates it)
 │   └── ruff.toml, mypy.ini  lint and type-check settings
-├── .github/                 CI workflows, their shared setup action, Dependabot
+├── .github/                 CI workflows, their shared setup action, Dependabot, the ruleset for main
 ├── .vscode/                 editor settings (see vscode.md)
 └── .pre-commit-config.yaml  checks run on every commit
 ```
