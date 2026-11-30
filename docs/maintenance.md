@@ -102,7 +102,6 @@ lint job. If you drop it, pick a new one and change it everywhere at once:
   changing the file, delete the old ruleset on GitHub and import it again.
   It does not yet require CI to pass, so a pull request with failing checks
   can still be merged.
-- **GitHub → Settings → Pages:** set **Source** to **GitHub Actions**, so the docs site can deploy.
 - **GitHub → Settings → Security:** enable private vulnerability reporting.
 
 ## When CI fails without a code change

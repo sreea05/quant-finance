@@ -114,8 +114,8 @@ warnings, so a newer compiler cannot break a package build.
 | Workflow | Runs | Does |
 |----------|------|------|
 | `ci.yml` | Every PR and push to `main` | Formatting, lint, types, clang-tidy and stubs once; tests and the package check with GCC and Clang on Python 3.12, 3.13 and 3.14; coverage once (GCC, Python 3.13); both sanitizers |
-| `wheels.yml` | Every PR and push to `main` | Builds manylinux wheels (x86_64, aarch64) and runs the Python tests against each one |
-| `docs.yml` | Every PR and push to `main` | Builds the C++ and Python docs (warnings fail the build). On `main`, also publishes them to GitHub Pages. |
+| `wheels.yml` | Every PR and push to `main` | Builds manylinux wheels (x86_64, aarch64) and runs the Python tests against each one. Nothing is uploaded. |
+| `docs.yml` | Every PR and push to `main` | Builds the C++ and Python docs (warnings fail the build). Nothing is published. |
 
 ## Build configurations
 
