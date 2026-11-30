@@ -39,7 +39,7 @@ For example: `C++: Add pricing.price`.
 
 - Public code lives in namespace `qf`.
 - Every public symbol has a Doxygen comment (see
-  [cpp/docs/WRITING_DOCS.md](cpp/docs/WRITING_DOCS.md)). The docs build fails
+  [docs/writing-docs.md](docs/writing-docs.md)). The docs build fails
   otherwise.
 - Check inputs and throw `std::invalid_argument` for invalid ones. Python
   users then get a `ValueError`.
@@ -57,7 +57,8 @@ For example: `C++: Add pricing.price`.
 
 ### Python
 
-- Public functions have type hints and a docstring.
+- Public functions have type hints and a docstring (see
+  [docs/writing-docs.md](docs/writing-docs.md)).
 
 ### Tests
 
