@@ -17,7 +17,11 @@ OUTPUT_DIRECTORY       = docs
 
 # ── Input ────────────────────────────────────────────────────────────────────
 INPUT                  = lib/inc lib/src
-FILE_PATTERNS          = *.hpp *.cpp
+FILE_PATTERNS          = *.hpp *.cpp *.hpp.in
+# version.hpp.in is a C++ header template; fill in its version placeholders.
+EXTENSION_MAPPING      = in=C++
+FILTER_PATTERNS        = *.hpp.in=docs/version_filter.sh
+FILTER_SOURCE_FILES    = YES
 RECURSIVE              = YES
 
 # ── Build options ────────────────────────────────────────────────────────────
