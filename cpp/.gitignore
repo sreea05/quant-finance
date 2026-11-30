@@ -74,3 +74,5 @@ docs/xml/
 
 # Coverage output
 coverage/
+# Local C++ package (just cpp-build-pkg)
+dist/
