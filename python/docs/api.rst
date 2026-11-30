@@ -24,7 +24,8 @@ Logging
    :undoc-members:
 
 .. autoclass:: quant_finance.logger.Logger
-   :members: get, set_level, get_level, forward_to_python_logging
+   :members: get, set_level, get_level, forward_to_python_logging, trace, debug, info,
+      warn, error, critical, flush
 
 .. autodata:: quant_finance.logger.PYTHON_LOGGER_NAME
 
