@@ -98,5 +98,5 @@ Either way, update the supported versions in `README.md` and add a line to
 |-------|-----|
 | New compiler warnings | A runner image brought a newer compiler. Fix the warnings. |
 | `py-stubs-check` fails | Run `just py-stubs` and commit. |
-| `uv lock --check` fails | Run `cd python && uv lock` and commit. |
+| `The lockfile at uv.lock needs to be updated` | Run `cd python && uv lock` and commit. |
 | vcpkg download errors | Re-run the job. If it keeps failing, delete the cache under **Actions → Caches**. |
