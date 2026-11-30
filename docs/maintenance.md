@@ -1,4 +1,4 @@
-# Maintenance
+# Maintaining the tooling
 
 The routine tasks that keep this repository healthy.
 
