@@ -34,6 +34,34 @@ Run it once after cloning, and again after pulling a change to
 If the `builtin-baseline` in `cpp/vcpkg.json` changed, first move your vcpkg to
 it with `tools/install-vcpkg.sh "$VCPKG_ROOT"`.
 
+## Adding a dependency
+
+Only add versions that are at least two weeks old.
+
+**A C++ library:**
+
+1. Add its vcpkg port name to `dependencies` in `cpp/vcpkg.json` (under
+   `features.tests` if only the tests need it). Its version comes from the
+   pinned `builtin-baseline`.
+2. Run `just install`.
+3. In `cpp/lib/CMakeLists.txt`, add `find_package(<Package> CONFIG REQUIRED)`
+   and link its target to `quant_finance`: `PUBLIC` if its headers appear in
+   our public headers, otherwise `PRIVATE`. (vcpkg prints both lines when it
+   installs the library.)
+4. Add `find_dependency(<Package> CONFIG)` to
+   `cpp/cmake/quant_financeConfig.cmake.in`, even for a `PRIVATE` library:
+   `quant_finance` is a static library, so projects that use it link its
+   dependencies too.
+5. Run `just cpp-test-install` to check that the installed package still works.
+
+**A Python package** (from `python/`; commit both files it changes,
+`pyproject.toml` and `uv.lock`):
+
+| Needed by | Command | Version style |
+|-----------|---------|---------------|
+| Users of the package | `uv add 'numpy>=2.4'` | A minimum (`>=`), so users can upgrade |
+| Development only (a tool) | `uv add --dev 'ruff==0.15.7'` | Exact (`==`), so everyone runs the same tool |
+
 ## Tools
 
 | Tool | What it does here | Configured in |
