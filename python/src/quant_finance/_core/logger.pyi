@@ -6,7 +6,7 @@ from __future__ import annotations
 import collections.abc
 import typing
 
-__all__: list[str] = ["CRITICAL", "DEBUG", "ERR", "INFO", "OFF", "TRACE", "WARN", "level", "logger"]
+__all__: list[str] = ["level", "logger"]
 
 class level:
     """
@@ -65,11 +65,3 @@ class logger:
     def set_level(self, log_level: level) -> None: ...
     def trace(self, msg: str) -> None: ...
     def warn(self, msg: str) -> None: ...
-
-CRITICAL: level
-DEBUG: level
-ERR: level
-INFO: level
-OFF: level
-TRACE: level
-WARN: level
