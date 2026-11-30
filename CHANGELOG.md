@@ -17,7 +17,7 @@ All notable changes to this project are documented here. The format follows
 - CMake install rules and `find_package(quant_finance)` support for C++ consumers.
 - `QF_BUILD_BINDINGS` and `QF_WARNINGS_AS_ERRORS` CMake options.
 - Local package builds: `just cpp-build-pkg`, `just py-build-pkg` and
-  `just py-build-wheels` (portable wheels for Linux, macOS and Windows,
+  `just py-build-wheels` (manylinux wheels for x86_64 and aarch64,
   CPython 3.12–3.14). Nothing is published.
 - CI: GCC/Clang × Python 3.12–3.14 matrix, ASan/UBSan/TSan, clang-tidy, docs
   build and GitHub Pages deployment, Dependabot.
