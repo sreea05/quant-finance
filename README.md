@@ -26,6 +26,7 @@ Only for some commands:
 
 - Doxygen and Graphviz, for `just cpp-docs`
 - Docker, for `just py-build-wheels`
+- gdb, for debugging C++ (see [docs/vscode.md](docs/vscode.md))
 
 Everything else (CMake, Ninja, clang-format, pytest, …) is installed for you
 into `python/.venv`.
