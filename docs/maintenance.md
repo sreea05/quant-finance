@@ -69,6 +69,7 @@ Dependabot cannot update these. Bump them by hand.
 - `requires-python`, in `python/pyproject.toml`
 - `target-version`, in `python/ruff.toml`
 - `python_version`, in `python/mypy.ini`
+- `python/.python-version` (the default development Python), if it was the dropped version
 
 Then run `cd python && uv lock`.
 
