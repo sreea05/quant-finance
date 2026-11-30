@@ -185,12 +185,12 @@ py-typecheck:
 # Format C++ code (clang-format)
 cpp-format:
     "{{venv_bin}}/clang-format" -i -style=file:{{cpp_dir}}/.clang-format \
-        $(find {{cpp_dir}} -name '*.cpp' -o -name '*.hpp' | grep -v build | grep -v vcpkg_installed)
+        $(git ls-files '{{cpp_dir}}/*.cpp' '{{cpp_dir}}/*.hpp')
 
 # Check C++ formatting (clang-format)
 cpp-format-check:
     "{{venv_bin}}/clang-format" --dry-run --Werror -style=file:{{cpp_dir}}/.clang-format \
-        $(find {{cpp_dir}} -name '*.cpp' -o -name '*.hpp' | grep -v build | grep -v vcpkg_installed)
+        $(git ls-files '{{cpp_dir}}/*.cpp' '{{cpp_dir}}/*.hpp')
 
 # Run clang-tidy on all C++ sources (uses the release compile_commands.json)
 cpp-tidy: cpp-build-release
