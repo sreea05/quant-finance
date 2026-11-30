@@ -2,12 +2,7 @@
 
 ## Supported versions
 
-Until 1.0, only the latest released minor version receives security fixes.
-
-| Version | Supported |
-|---------|-----------|
-| latest 0.x release | Yes |
-| older releases | No |
+No packages are published. Security fixes are made on the `main` branch only.
 
 ## Reporting a vulnerability
 
@@ -19,10 +14,10 @@ Report vulnerabilities privately through GitHub:
 
 Please include:
 
-- the affected version (`quant_finance.__version__` or `qf::version`),
+- the affected commit or version (`quant_finance.__version__` or `qf::version`),
 - a description of the issue and its impact,
 - steps or a minimal example to reproduce it.
 
-You can expect an acknowledgement within 7 days. Once a fix is available, a
-patched release is published and the issue is disclosed in a GitHub security
-advisory, crediting the reporter unless they prefer otherwise.
+You can expect an acknowledgement within 7 days. Once the fix is merged to
+`main`, the issue is disclosed in a GitHub security advisory, crediting the
+reporter unless they prefer otherwise.
