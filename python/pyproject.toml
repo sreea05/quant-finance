@@ -67,8 +67,8 @@ build-backend = "scikit_build_core.build"
 # Run from the repository root: cibuildwheel python  (or: just py-build-wheels)
 [tool.cibuildwheel]
 build = ["cp312-*", "cp313-*", "cp314-*"]
-# musllinux and 32-bit targets are not supported yet.
-skip = ["*-musllinux_*", "*-win32", "*_i686"]
+# Linux only (manylinux x86_64 and aarch64); musllinux and 32-bit are not supported.
+skip = ["*-musllinux_*", "*_i686"]
 build-frontend = "build[uv]"
 # Separate CMake build tree per wheel, never the dev wheel cache in build/release.
 config-settings = { "build-dir" = "build/cibw/{wheel_tag}" }
@@ -85,12 +85,3 @@ manylinux-aarch64-image = "manylinux_2_28"
 # container and reused across Python versions via vcpkg's binary cache.
 before-all = "dnf install -y git zip unzip tar && bash {project}/tools/install-vcpkg.sh /opt/vcpkg"
 environment = { VCPKG_ROOT = "/opt/vcpkg" }
-
-[tool.cibuildwheel.macos]
-# VCPKG_ROOT comes from the calling environment (see .github/workflows).
-# Keep vcpkg's dependency builds on the same deployment target as the wheel.
-environment = { MACOSX_DEPLOYMENT_TARGET = "11.0", VCPKG_KEEP_ENV_VARS = "MACOSX_DEPLOYMENT_TARGET" }
-
-[tool.cibuildwheel.windows]
-# Static dependencies with the dynamic CRT, matching CPython's own runtime.
-environment = { SKBUILD_CMAKE_DEFINE = "VCPKG_TARGET_TRIPLET=x64-windows-static-md" }
