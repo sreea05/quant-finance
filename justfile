@@ -16,6 +16,13 @@ install:
     cd {{cpp_dir}} && "${VCPKG_ROOT:?set VCPKG_ROOT to your vcpkg directory (see README)}/vcpkg" install --x-feature=tests
     uv run --project {{py_dir}} pre-commit install
 
+# ── All checks ────────────────────────────────────────────────────────────────
+
+# Run every check CI runs; do this before opening a pull request. The debug
+# build (coverage) runs before the release build, so the Python tests use the
+# release extension.
+check: cpp-format-check py-format-check py-lint-check py-typecheck cpp-test-coverage cpp-test-release cpp-tidy py-stubs-check py-test-release py-test-coverage cpp-test-install cpp-test-asan cpp-test-tsan cpp-docs py-docs
+
 # ── C++ build ─────────────────────────────────────────────────────────────────
 
 # Build the C++ library and pybind11 bindings (debug)
