@@ -92,12 +92,13 @@ cpp-test-install: cpp-build-release
     #!/usr/bin/env bash
     set -euo pipefail
     cd {{cpp_dir}}
+    triplet=$(sed -n 's/^VCPKG_TARGET_TRIPLET:STRING=//p' build/release/CMakeCache.txt)
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
     "{{cmake_exe}}" --install build/release --component dev --prefix "$tmp/prefix"
     "{{cmake_exe}}" -S test_package -B "$tmp/build" -G Ninja \
         -DCMAKE_MAKE_PROGRAM="{{venv_bin}}/ninja" \
-        -DCMAKE_PREFIX_PATH="$tmp/prefix;$PWD/vcpkg_installed/$(ls vcpkg_installed | grep -v vcpkg | head -1)"
+        -DCMAKE_PREFIX_PATH="$tmp/prefix;$PWD/vcpkg_installed/${triplet:?no VCPKG_TARGET_TRIPLET in build/release/CMakeCache.txt}"
     "{{cmake_exe}}" --build "$tmp/build"
     "$tmp/build/test_package"
 
