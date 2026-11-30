@@ -9,24 +9,27 @@ the `justfile` at the repository root. Run `just` to list them all. The ones
 you use every day:
 
 ```bash
-just cpp-test-release    # build, then run the C++ tests
-just py-test-release     # build, then run the Python tests
+just cpp-test            # build, then run the C++ tests
+just py-test             # build, then run the Python tests
 just cpp-format py-format
 just check               # everything CI checks; run before a pull request
 ```
 
-Recipe names follow a pattern. They start with the language (`cpp-` or `py-`),
-then:
+Recipe names start with the language (`cpp-` or `py-`). A name ending in
+`-check` only checks; without it, the recipe fixes: `just cpp-format`
+reformats the code, `just cpp-format-check` reports what would change.
 
-- **`-check` only checks; without it, the recipe fixes.** `just cpp-format`
-  reformats the code; `just cpp-format-check` reports what would change.
-- **Test recipes name the tests and the build:**
-  `<cpp|py>-test[-unit|-integration]-<debug|release>`. For example,
-  `just cpp-test-unit-debug` runs only the C++ unit tests, in a debug build.
-  Leave out `-unit` / `-integration` to run both. `cpp-test-coverage`,
-  `cpp-test-asan` and `cpp-test-tsan` use their own builds.
-- **Test and package recipes build first**, so tests never run against stale
-  code.
+Test and package recipes build first, so tests never run against stale code.
+The build and test recipes take optional arguments:
+
+| Command | Runs |
+|---------|------|
+| `just cpp-build [preset]` | Builds with a [preset](#build-configurations): `release` (default), `debug`, `asan` or `tsan` |
+| `just cpp-test [preset] [unit\|integration]` | Builds, then runs the C++ tests: all of them by default. For example, `just cpp-test debug unit` or `just cpp-test asan` |
+| `just py-test [unit\|integration]` | Builds (release), then runs the Python tests |
+
+Run commands that take arguments one per `just` call: `just cpp-test py-test`
+would pass `py-test` to `cpp-test` as its preset.
 
 ## Dependencies
 
@@ -88,11 +91,11 @@ commit. To fix a single failure, run its own command.
 | Python types | `just py-typecheck` | |
 | C++ static analysis | `just cpp-tidy` | |
 | Type stubs up to date | `just py-stubs-check` (fix: `just py-stubs`) | |
-| C++ tests | `just cpp-test-release` | |
-| Python tests | `just py-test-release` | |
+| C++ tests | `just cpp-test` | |
+| Python tests | `just py-test` | |
 | C++ coverage 100% | `just cpp-test-coverage` | |
 | Python coverage 100% | `just py-test-coverage` | |
-| Sanitizers | `just cpp-test-asan`, `just cpp-test-tsan` | |
+| Sanitizers | `just cpp-test asan`, `just cpp-test tsan` | |
 | C++ package installs and links | `just cpp-test-install` | |
 | Docs build without warnings | `just cpp-docs`, `just py-docs` | |
 

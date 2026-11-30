@@ -56,9 +56,9 @@ jobs:
           cache-key: ${{ matrix.compiler }}
 
       - name: C++ tests (release)
-        run: just cpp-test-release
+        run: just cpp-test
       - name: Python tests (release)
-        run: just py-test-release
+        run: just py-test
       - name: C++ tests with coverage (debug, enforces 100%)
         if: env.COVERAGE == 'true'
         run: just cpp-test-coverage
@@ -93,4 +93,4 @@ jobs:
         run: sudo sysctl vm.mmap_rnd_bits=28
 
       - name: C++ tests under ${{ matrix.sanitizer }}
-        run: just cpp-test-${{ matrix.sanitizer }}
+        run: just cpp-test ${{ matrix.sanitizer }}

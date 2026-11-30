@@ -31,7 +31,7 @@ Throw `std::invalid_argument` for invalid inputs; Python users get a
   pricing with it) go in `cpp/lib/tests/integration/` instead.
 
 ```bash
-just cpp-test-release
+just cpp-test
 just cpp-test-coverage    # must stay at 100%
 ```
 

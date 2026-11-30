@@ -27,7 +27,7 @@ Find the message you see below. Problems specific to the editor are in
 
 | You see | Fix |
 |---------|-----|
-| `ImportError: cannot import name … from 'quant_finance._core'` | The extension is not built. Run `just cpp-build-release`. |
+| `ImportError: cannot import name … from 'quant_finance._core'` | The extension is not built. Run `just cpp-build`. |
 | Python does not see a C++ change | Rebuild, then restart Python ([why](architecture.md#how-python-gets-the-c-code)). |
 | `TypeError: …incompatible function arguments` when passing an array | The array would need a copy; pass a C-contiguous `float64` numpy array ([why](architecture.md#passing-arrays-between-c-and-python)). |
 | `ThreadSanitizer: unexpected memory mapping` | Your kernel uses more address randomisation than TSan supports. Run `sudo sysctl vm.mmap_rnd_bits=28` (until reboot), as CI does. |
@@ -44,8 +44,8 @@ Find the message you see below. Problems specific to the editor are in
 
 - **Step through the code:** use the debugger in VS Code, for C++ tests and
   for C++ called from Python ([vscode.md](vscode.md#debugging-c-called-from-python)).
-- **Crashes, memory errors or data races:** run `just cpp-test-asan` or
-  `just cpp-test-tsan`.
+- **Crashes, memory errors or data races:** run `just cpp-test asan` or
+  `just cpp-test tsan`.
 - **See the C++ log messages:** turn them on from Python:
 
   ```python

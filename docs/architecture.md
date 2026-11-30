@@ -71,18 +71,18 @@ Created by commands and ignored by git (`just clean` deletes them all; run
 
 ## How Python gets the C++ code
 
-Each C++ build (`just cpp-build-debug`, `just cpp-build-release`, or a build
+Each C++ build (`just cpp-build`, `just cpp-build debug`, or a build
 in VS Code) compiles the extension module `_core` and copies it into
 `python/src/quant_finance/`. Python imports the package from `python/src`:
 pytest is set up to do this, and elsewhere you set `PYTHONPATH=src`.
 
 So:
 
-- **Rebuild after changing C++.** The `just py-test-*` recipes build first;
+- **Rebuild after changing C++.** `just py-test` builds first;
   plain `pytest`, the VS Code Testing panel and an open Python prompt do not.
 - **Restart Python after a rebuild.** A running interpreter keeps the
   extension it loaded.
-- **The last build wins.** After `just cpp-build-debug`, Python runs the debug
+- **The last build wins.** After `just cpp-build debug`, Python runs the debug
   extension until the next release build.
 - **The package is not installed into `python/.venv`.** This is deliberate: an
   installed copy would hide the one you just built.
