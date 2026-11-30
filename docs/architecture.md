@@ -56,7 +56,8 @@ through it.
 └── .pre-commit-config.yaml  checks run on every commit
 ```
 
-Created by commands and ignored by git:
+Created by commands and ignored by git (`just clean` deletes them all; run
+`just install` afterwards):
 
 | Folder | Created by |
 |--------|------------|
@@ -67,9 +68,6 @@ Created by commands and ignored by git:
 | `cpp/coverage/`, `python/coverage/` | `just cpp-test-coverage`, `just py-test-coverage` |
 | `cpp/docs/build/`, `python/docs/build/` | `just cpp-docs`, `just py-docs` |
 | `cpp/dist/`, `python/dist/`, `python/build/`, `wheelhouse/` | the package builds |
-
-`just clean` deletes **everything** git ignores, including any personal files
-that match an ignore rule (such as `python/.env`). Run `just install` after it.
 
 ## How Python gets the C++ code
 

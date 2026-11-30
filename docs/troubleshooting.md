@@ -9,7 +9,7 @@ Find the message you see below. Problems specific to the editor are in
 |---------|-----|
 | `VCPKG_ROOT: set VCPKG_ROOT to your vcpkg directory`, or CMake: `Could not find a package configuration file provided by "GTest"` | `VCPKG_ROOT` is not set in this shell. Export it (see [Getting started](../README.md#getting-started)). |
 | `python/.venv/bin/…: not found` | Dependencies are not installed. Run `just install`. |
-| `python/.venv` or `cpp/vcpkg_installed` is gone after `just clean` | `just clean` deletes everything git ignores. Run `just install` again. |
+| `python/.venv` or `cpp/vcpkg_installed` is gone after `just clean` | `just clean` deletes everything the build and tools create. Run `just install` again. |
 | `The lockfile at uv.lock needs to be updated` | `python/pyproject.toml` changed without re-locking. Run `cd python && uv lock`, then commit `uv.lock`. |
 
 ## Commits and checks
