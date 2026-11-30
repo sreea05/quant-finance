@@ -62,7 +62,7 @@ and log out and back in.
 
 ## Building
 
-Either run `just cpp-build-debug` / `just cpp-build-release` in the terminal, or
+Either run `just cpp-build debug` / `just cpp-build` (release) in the terminal, or
 use CMake Tools: pick the `debug` or `release` preset in the status bar, then
 click **Build** (or press F7).
 
@@ -86,7 +86,7 @@ TestMate lists the test executables it finds under
 ```
 
 - **Nothing listed?** Tests appear only after a build. Run
-  `just cpp-build-debug` (or `-release`); TestMate notices new executables
+  `just cpp-build debug` (or `just cpp-build` for release); TestMate notices new executables
   automatically.
 - **Run** a test, suite or executable with the ▷ button, or right-click → **Run
   Test**. TestMate runs the executable directly; it does not rebuild first, so
@@ -95,10 +95,10 @@ TestMate lists the test executables it finds under
   release builds have no debug information, so breakpoints and variables do not
   work there.
 - Sanitizer builds (`asan`, `tsan`) are not listed; run them with
-  `just cpp-test-asan` and `just cpp-test-tsan`.
+  `just cpp-test asan` and `just cpp-test tsan`.
 
-`just cpp-test-*` (which uses CTest) is still the reference: CI runs those
-recipes, not the editor.
+`just cpp-test` (which uses CTest) is still the reference: CI runs it, not
+the editor.
 
 ### Python tests
 
@@ -115,7 +115,7 @@ Debugging here debugs the Python code only; for the C++ underneath, see below.
 The **Attach to pybind11 extension** configuration (Run and Debug panel)
 attaches gdb to a running Python process.
 
-1. `just cpp-build-debug`
+1. `just cpp-build debug`
 2. In a terminal: `cd python && PYTHONPATH=src uv run python`
 3. Set breakpoints in the C++ files. They can be set before the extension is
    loaded; gdb binds them when it is.

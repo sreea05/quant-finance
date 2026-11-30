@@ -21,46 +21,25 @@ install:
 # The debug build (coverage) runs before the release build, so the Python
 # tests use the release extension.
 [doc("Run every check CI runs; do this before opening a pull request")]
-check: cpp-format-check py-format-check py-lint-check py-typecheck cpp-test-coverage cpp-test-release cpp-tidy py-stubs-check py-test-release py-test-coverage cpp-test-install cpp-test-asan cpp-test-tsan cpp-docs py-docs
+check: cpp-format-check py-format-check py-lint-check py-typecheck cpp-test-coverage cpp-test cpp-tidy py-stubs-check py-test py-test-coverage cpp-test-install (cpp-test "asan") (cpp-test "tsan") cpp-docs py-docs
 
 # ── C++ build ─────────────────────────────────────────────────────────────────
 
-# Build the C++ library and pybind11 bindings (debug)
-cpp-build-debug:
-    cd {{cpp_dir}} && "{{cmake_exe}}" --preset debug
-    cd {{cpp_dir}} && "{{cmake_exe}}" --build --preset debug
-
-# Build the C++ library and pybind11 bindings (release)
-cpp-build-release:
-    cd {{cpp_dir}} && "{{cmake_exe}}" --preset release
-    cd {{cpp_dir}} && "{{cmake_exe}}" --build --preset release
+# Build the C++ library, its tests and the Python extension (preset: release, debug, asan or tsan)
+cpp-build preset="release":
+    cd {{cpp_dir}} && "{{cmake_exe}}" --preset {{preset}}
+    cd {{cpp_dir}} && "{{cmake_exe}}" --build --preset {{preset}}
 
 # ── Testing ───────────────────────────────────────────────────────────────────
 
-# Run C++ unit tests (debug)
-cpp-test-unit-debug: cpp-build-debug
-    cd {{cpp_dir}} && "{{ctest_exe}}" --preset debug -L unit --output-junit test-results/unit.xml
-
-# Run C++ unit tests (release)
-cpp-test-unit-release: cpp-build-release
-    cd {{cpp_dir}} && "{{ctest_exe}}" --preset release -L unit --output-junit test-results/unit.xml
-
-# Run C++ integration tests (debug)
-cpp-test-integration-debug: cpp-build-debug
-    cd {{cpp_dir}} && "{{ctest_exe}}" --preset debug -L integration --output-junit test-results/integration.xml
-
-# Run C++ integration tests (release)
-cpp-test-integration-release: cpp-build-release
-    cd {{cpp_dir}} && "{{ctest_exe}}" --preset release -L integration --output-junit test-results/integration.xml
-
-# Run all C++ tests (debug)
-cpp-test-debug: cpp-test-unit-debug cpp-test-integration-debug
-
-# Run all C++ tests (release)
-cpp-test-release: cpp-test-unit-release cpp-test-integration-release
+# Build, then run the C++ tests (preset: release, debug, asan or tsan; kind: unit, integration or both)
+cpp-test preset="release" kind="": (cpp-build preset)
+    cd {{cpp_dir}} && "{{ctest_exe}}" --preset {{preset}} \
+        {{ if kind == "" { "" } else { "-L '^" + kind + "$'" } }} \
+        --output-junit test-results/{{ if kind == "" { "all" } else { kind } }}.xml
 
 # Run C++ tests with coverage report (output: cpp/coverage/html/)
-cpp-test-coverage: cpp-build-debug
+cpp-test-coverage: (cpp-build "debug")
     find {{cpp_dir}}/build/debug -name '*.gcda' -delete
     cd {{cpp_dir}} && "{{ctest_exe}}" --preset debug --output-junit test-results/all.xml
     mkdir -p {{cpp_dir}}/coverage/html
@@ -70,25 +49,13 @@ cpp-test-coverage: cpp-build-debug
         --print-summary --html-details coverage/html/index.html --txt \
         --fail-under-line 100 --fail-under-branch 100 --fail-under-decision 100
 
-# Run C++ tests under AddressSanitizer + UndefinedBehaviorSanitizer
-cpp-test-asan:
-    cd {{cpp_dir}} && "{{cmake_exe}}" --preset asan
-    cd {{cpp_dir}} && "{{cmake_exe}}" --build --preset asan
-    cd {{cpp_dir}} && "{{ctest_exe}}" --preset asan --output-junit test-results/all.xml
-
-# Run C++ tests under ThreadSanitizer
-cpp-test-tsan:
-    cd {{cpp_dir}} && "{{cmake_exe}}" --preset tsan
-    cd {{cpp_dir}} && "{{cmake_exe}}" --build --preset tsan
-    cd {{cpp_dir}} && "{{ctest_exe}}" --preset tsan --output-junit test-results/all.xml
-
 # Build the C++ package (headers, static library, CMake config) into cpp/dist/ (local testing only)
-cpp-build-pkg: cpp-build-release
+cpp-build-pkg: cpp-build
     rm -rf {{cpp_dir}}/dist
     "{{cmake_exe}}" --install {{cpp_dir}}/build/release --component dev --prefix {{cpp_dir}}/dist
 
 # Install the C++ library to a temp prefix and build cpp/test_package against it
-cpp-test-install: cpp-build-release
+cpp-test-install: cpp-build
     #!/usr/bin/env bash
     set -euo pipefail
     cd {{cpp_dir}}
@@ -102,30 +69,12 @@ cpp-test-install: cpp-build-release
     "{{cmake_exe}}" --build "$tmp/build"
     "$tmp/build/test_package"
 
-# Run Python unit tests (debug)
-py-test-unit-debug: cpp-build-debug
-    cd {{py_dir}} && uv run pytest tests/unit/ -v
-
-# Run Python unit tests (release)
-py-test-unit-release: cpp-build-release
-    cd {{py_dir}} && uv run pytest tests/unit/ -v
-
-# Run Python integration tests (debug)
-py-test-integration-debug: cpp-build-debug
-    cd {{py_dir}} && uv run pytest tests/integration/ -v
-
-# Run Python integration tests (release)
-py-test-integration-release: cpp-build-release
-    cd {{py_dir}} && uv run pytest tests/integration/ -v
-
-# Run all Python tests (debug)
-py-test-debug: py-test-unit-debug py-test-integration-debug
-
-# Run all Python tests (release)
-py-test-release: py-test-unit-release py-test-integration-release
+# Build (release), then run the Python tests (kind: unit, integration or both)
+py-test kind="": cpp-build
+    cd {{py_dir}} && uv run pytest {{ if kind == "" { "tests/unit/ tests/integration/" } else { "tests/" + kind + "/" } }} -v
 
 # Run Python tests with coverage (output: python/coverage/html/)
-py-test-coverage: cpp-build-release
+py-test-coverage: cpp-build
     cd {{py_dir}} && uv run pytest tests/unit/ tests/integration/ -v --cov=quant_finance --cov-branch --cov-report=term-missing --cov-report=html:coverage/html --cov-fail-under=100
 
 # ── Python package ───────────────────────────────────────────────────────────
@@ -140,12 +89,12 @@ py-build-pkg:
 stub_cmd := "uv run pybind11-stubgen quant_finance._core --exit-code"
 
 # Regenerate the _core type stubs (src/quant_finance/_core/*.pyi)
-py-stubs: cpp-build-release
+py-stubs: cpp-build
     cd {{py_dir}} && rm -rf src/quant_finance/_core && PYTHONPATH=src {{stub_cmd}} -o src
     cd {{py_dir}} && uv run ruff format src/quant_finance/_core
 
 # Check the committed _core type stubs match the compiled extension
-py-stubs-check: cpp-build-release
+py-stubs-check: cpp-build
     #!/usr/bin/env bash
     set -euo pipefail
     cd {{py_dir}}
@@ -195,7 +144,7 @@ cpp-format-check:
         $(git ls-files '{{cpp_dir}}/*.cpp' '{{cpp_dir}}/*.hpp')
 
 # Run clang-tidy on all C++ sources (uses the release compile_commands.json)
-cpp-tidy: cpp-build-release
+cpp-tidy: cpp-build
     cd {{cpp_dir}} && "{{venv_bin}}/clang-tidy" -p build/release --quiet $(git ls-files '*.cpp' ':!:test_package/*')
 
 # ── Documentation ────────────────────────────────────────────────────────────

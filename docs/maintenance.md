@@ -47,7 +47,8 @@ The C++ libraries are pinned to one vcpkg commit: `builtin-baseline` in
    just install
    ```
 
-3. Run `just cpp-test-release py-test-release cpp-test-asan cpp-test-tsan`.
+3. Run `just cpp-test`, `just py-test`, `just cpp-test asan` and
+   `just cpp-test tsan`.
 4. Open a PR.
 
 ## Manual versions

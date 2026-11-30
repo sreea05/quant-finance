@@ -42,8 +42,8 @@ export VCPKG_ROOT=~/vcpkg          # also add this line to ~/.profile
 
 # 2. Install dependencies, build and test
 just install
-just cpp-test-release
-just py-test-release
+just cpp-test
+just py-test
 
 # 3. Try it
 cd python && PYTHONPATH=src uv run python
