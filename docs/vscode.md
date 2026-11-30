@@ -67,7 +67,7 @@ use CMake Tools: pick the `debug` or `release` preset in the status bar, then
 click **Build** (or press F7).
 
 Building also updates the extension that Python imports; see
-[How Python gets the C++ code](developing.md#how-python-gets-the-c-code).
+[How Python gets the C++ code](architecture.md#how-python-gets-the-c-code).
 
 ## Running tests
 

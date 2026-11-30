@@ -22,7 +22,8 @@ waits 14 days.
 Dependabot opens weekly PRs for GitHub Actions and Python packages.
 
 1. Wait for CI to pass, then merge.
-2. If CI fails, check out the PR branch and fix the cause:
+2. If CI fails, check out the PR branch and fix the cause (see also
+   [CI fails without a code change](troubleshooting.md#ci-fails-without-a-code-change)):
    - **clang-format** update: run `just cpp-format` and commit.
    - **clang-tidy, ruff or mypy** update: fix the new findings.
    - **pybind11 or pybind11-stubgen** update: run `just py-stubs` and commit.
@@ -81,7 +82,7 @@ lint job. If you drop it, pick a new one and change it everywhere at once:
 - `matrix.python == '…'` in `COVERAGE`, in `.github/workflows/ci.yml`. If this
   matches no matrix entry, coverage silently stops running.
 
-**Either way**, update the versions listed in `README.md` (Usage) and
+**Either way**, update the versions listed in `docs/packages.md` and
 `docs/tooling.md` (CI), and add a line to `CHANGELOG.md`.
 
 ## Releasing a version
@@ -103,12 +104,3 @@ lint job. If you drop it, pick a new one and change it everywhere at once:
   It does not yet require CI to pass, so a pull request with failing checks
   can still be merged.
 - **GitHub → Settings → Security:** enable private vulnerability reporting.
-
-## When CI fails without a code change
-
-| Error | Fix |
-|-------|-----|
-| New compiler warnings | A runner image brought a newer compiler. Fix the warnings. |
-| `py-stubs-check` fails | Run `just py-stubs` and commit. |
-| `The lockfile at uv.lock needs to be updated` | Run `cd python && uv lock` and commit. |
-| vcpkg download errors | Re-run the job. If it keeps failing, delete the cache under **Actions → Caches**. |

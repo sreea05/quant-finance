@@ -1,7 +1,8 @@
 # Contributing
 
 New here? Set up with [Getting started](README.md#getting-started), then read
-[docs/developing.md](docs/developing.md).
+[docs/architecture.md](docs/architecture.md) and
+[docs/adding-a-feature.md](docs/adding-a-feature.md).
 
 This file is the single list of rules a change must follow.
 
@@ -51,7 +52,7 @@ For example: `C++: Add pricing.intrinsic_value`.
 - Take vectors and matrices as `const qf::math::vector_cref&` /
   `const qf::math::matrix_cref&`, and return `qf::math::vector` /
   `qf::math::matrix` by value. Neither is then copied between C++ and Python
-  (see [zero copy](docs/developing.md#passing-arrays-between-c-and-python)).
+  (see [zero copy](docs/architecture.md#passing-arrays-between-c-and-python)).
 
 ### Bindings
 
@@ -71,7 +72,7 @@ For example: `C++: Add pricing.intrinsic_value`.
   included, uses the wrappers.
 - Every bound name has a wrapper, typed and documented, in the wrapper module
   of the same name (`_core.pricing` → `quant_finance/pricing.py`). See
-  [how to wrap each kind of binding](docs/developing.md#4-write-the-python-wrapper).
+  [how to wrap each kind of binding](docs/adding-a-feature.md#4-write-the-python-wrapper).
 - ruff and `python/tests/unit/test_bindings.py` enforce both rules.
 - Public functions have type hints and a docstring (see
   [docs/writing-docs.md](docs/writing-docs.md)).
