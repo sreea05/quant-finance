@@ -13,8 +13,12 @@ will contain.
 ### Added
 
 - `qf::example::scale_matrix` / `quant_finance.example.scale_matrix`: scales a
-  matrix. The Python function accepts any 2-D array-like, raises `ValueError`
-  for other input, and releases the GIL while computing.
+  matrix. The Python function takes a 2-D C-contiguous `float64` numpy array
+  and releases the GIL while computing. Neither the input nor the result is
+  copied between Python and C++; other input raises `TypeError` (or
+  `ValueError` if it is not 2-D).
+- `qf::math::matrix` is row-major, like numpy arrays, and `qf::math::matrix_cref`
+  / `qf::math::vector_cref` are read-only views for passing them without copying.
 - `qf::logger` / `quant_finance.logger`: a process-wide logger, off by default.
   In C++ it writes to stderr, or to a callback set with `set_callback`. In
   Python, messages go to the `logging` logger `"quant_finance"`; switch back to

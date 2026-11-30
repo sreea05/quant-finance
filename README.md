@@ -58,10 +58,14 @@ pip install python/dist/quant_finance-*.whl
 ```
 
 ```python
+import numpy as np
 from quant_finance.example import scale_matrix
 
-scale_matrix([[1.0, 2.0], [3.0, 4.0]], 2.0)   # array([[2., 4.], [6., 8.]])
+scale_matrix(np.array([[1.0, 2.0], [3.0, 4.0]]), 2.0)   # array([[2., 4.], [6., 8.]])
 ```
+
+Matrices pass between Python and C++ without being copied, so functions take
+C-contiguous `float64` numpy arrays (numpy's default) and reject anything else.
 
 C++. Build the package with `just cpp-build-pkg`, then add both `cpp/dist` and
 `cpp/vcpkg_installed/<triplet>` (for Eigen and spdlog) to `CMAKE_PREFIX_PATH`:
