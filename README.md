@@ -12,6 +12,10 @@ A quantitative finance library written in C++ and usable from Python.
 
 ## Getting started
 
+Development is supported on **Linux**; on Windows, use WSL. macOS is untested for
+development (coverage needs GCC's gcov). The library itself is tested on Linux,
+macOS and Windows through the wheel builds in CI.
+
 Install these yourself:
 
 - a C++20 compiler (GCC or Clang)
