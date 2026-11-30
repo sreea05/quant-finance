@@ -10,8 +10,8 @@ The code has three layers. Each layer only calls the one below it.
 python/src/quant_finance/   Python package: what Python users import
         │                     adds docstrings, type hints and simple checks
         ▼
-cpp/bindings/               pybind11 glue: makes C++ functions callable from Python
-        │                     no logic here
+cpp/bindings/               pybind11 glue: builds the private module quant_finance._core
+        │                     no logic here; only the Python package calls it
         ▼
 cpp/lib/                    C++ library: all the actual logic
                               inc/quant_finance/  headers (namespace qf)
@@ -134,6 +134,21 @@ just cpp-test-coverage    # must stay at 100%
 - **Type stubs:** run `just py-stubs` and commit the new `.pyi` file.
 
 ### 4. Write the Python wrapper
+
+Python code never calls the bindings (`quant_finance._core`) directly: each
+bound name gets a wrapper, typed and documented, in the module of the same name.
+How to wrap depends on what is bound:
+
+| Bound from C++ | Python wrapper | Example |
+|----------------|----------------|---------|
+| Function | A function with type hints and a docstring that calls the binding | `example.scale_matrix` |
+| Class | A class that holds the C++ object, with a typed, documented method for each bound method | `logger.Logger` |
+| Enum | An `enum.IntEnum` with the same names and values, converted when calling C++ | `logger.Level` |
+| Constant | Re-exported by the package and listed in `python/docs/api.rst` | `__version__` |
+
+ruff rejects imports of `quant_finance._core` outside `python/src/quant_finance/`,
+and `tests/unit/test_bindings.py` fails if a bound name is not used by its
+wrapper module.
 
 Create `python/src/quant_finance/pricing.py`:
 

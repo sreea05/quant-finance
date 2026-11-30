@@ -52,6 +52,7 @@ For example: `C++: Add pricing.intrinsic_value`.
 
 ### Bindings
 
+- Bind only what a Python wrapper uses.
 - Name every argument with `py::arg`.
 - Mark every vector and matrix argument `.noconvert()`, so an array that would
   need a copy is rejected instead of silently copied.
@@ -62,6 +63,13 @@ For example: `C++: Add pricing.intrinsic_value`.
 
 ### Python
 
+- The compiled bindings (`quant_finance._core`) are private. Only the wrapper
+  modules in `python/src/quant_finance/` import them; everything else, tests
+  included, uses the wrappers.
+- Every bound name has a wrapper, typed and documented, in the wrapper module
+  of the same name (`_core.pricing` → `quant_finance/pricing.py`). See
+  [how to wrap each kind of binding](docs/developing.md#4-write-the-python-wrapper).
+- ruff and `python/tests/unit/test_bindings.py` enforce both rules.
 - Public functions have type hints and a docstring (see
   [docs/writing-docs.md](docs/writing-docs.md)).
 - Type vector and matrix arguments as `npt.NDArray[np.float64]`, and say in the
