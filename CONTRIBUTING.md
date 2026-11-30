@@ -74,8 +74,10 @@ explaining why.
 
 ### Changelog
 
-Every user-visible change gets a line under `Unreleased` in
-[CHANGELOG.md](CHANGELOG.md).
+Every change users notice gets a line under `Unreleased` in
+[CHANGELOG.md](CHANGELOG.md): a change to the C++ or Python API, to behaviour,
+or to how the packages are built. Changes to tests, CI and developer tooling
+don't get one.
 
 ## Versioning
 

@@ -83,7 +83,8 @@ Either way, update the supported versions in `README.md` and add a line to
    `cpp/CMakeLists.txt`.
 2. Run `just py-stubs`, because the stubs contain the version.
 3. In `CHANGELOG.md`, rename `Unreleased` to `x.y.z - <date>` and start a new
-   `Unreleased` section.
+   `Unreleased` section. For the first release, also delete the
+   "Nothing has been released yet" note.
 
 ## One-time setup
 
