@@ -34,7 +34,7 @@ into `python/.venv`.
 ```bash
 # 1. Install vcpkg at the version this repository pins (any directory works)
 tools/install-vcpkg.sh ~/vcpkg
-export VCPKG_ROOT=~/vcpkg          # add this to your shell profile
+export VCPKG_ROOT=~/vcpkg          # also add this line to ~/.profile
 
 # 2. Install dependencies, build and test
 just install

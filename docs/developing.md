@@ -62,17 +62,18 @@ cd python && PYTHONPATH=src uv run python
 The rules every change must follow are in
 [CONTRIBUTING.md](../CONTRIBUTING.md#conventions).
 
-The example adds `price(spot, strike)` to a new area called `pricing`. Replace
+The example adds `intrinsic_value(spot, strike)` (the intrinsic value of a
+call option, `max(spot - strike, 0)`) to a new area called `pricing`. Replace
 the names with your own.
 
 ### 1. Write the C++ function
 
 Create these files:
 
-- **Header:** `cpp/lib/inc/quant_finance/pricing/price.hpp`. Declare the
-  function in `namespace qf::pricing`, with a Doxygen comment for the function
-  and every parameter.
-- **Source:** `cpp/lib/src/pricing/price.cpp`. Add it to the
+- **Header:** `cpp/lib/inc/quant_finance/pricing/intrinsic_value.hpp`.
+  Declare the function in `namespace qf::pricing`, with a Doxygen comment
+  for the function and every parameter.
+- **Source:** `cpp/lib/src/pricing/intrinsic_value.cpp`. Add it to the
   `add_library(quant_finance ...)` list in `cpp/lib/CMakeLists.txt`.
 
 Check invalid inputs and throw `std::invalid_argument`. Python users then get a
@@ -80,11 +81,12 @@ Check invalid inputs and throw `std::invalid_argument`. Python users then get a
 
 If the function takes vectors or matrices, take them as
 `const qf::math::vector_cref&` / `const qf::math::matrix_cref&` and return
-results by value, so they are not copied (see [Passing arrays](#passing-arrays-between-c-and-python)).
+results by value, so they are not copied (see
+[Passing arrays](#passing-arrays-between-c-and-python)).
 
 ### 2. Test it in C++
 
-- **Test file:** `cpp/lib/tests/unit/test_price.cpp`. Add it to the
+- **Test file:** `cpp/lib/tests/unit/test_intrinsic_value.cpp`. Add it to the
   `add_executable(unit_tests ...)` list in `cpp/lib/tests/unit/CMakeLists.txt`.
 - **Numbers:** compare results with `EXPECT_NEAR` against reference values
   from a trusted source, and note the source in a comment.
@@ -105,14 +107,19 @@ just cpp-test-coverage    # must stay at 100%
 - **Binding:** `cpp/bindings/src/pricing.cpp`:
 
   ```cpp
-  #include <quant_finance/pricing/price.hpp>
+  #include <quant_finance/pricing/intrinsic_value.hpp>
 
   #include "pricing.hpp"
 
   void add_pricing(py::module_& parent)
   {
       py::module_ m = parent.def_submodule("pricing", "Option pricing");
-      m.def("price", &qf::pricing::price, py::arg("spot"), py::arg("strike"));
+      m.def(
+          "intrinsic_value",
+          &qf::pricing::intrinsic_value,
+          py::arg("spot"),
+          py::arg("strike")
+      );
   }
   ```
 
@@ -136,9 +143,9 @@ Create `python/src/quant_finance/pricing.py`:
 from quant_finance._core import pricing as _pricing
 
 
-def price(spot: float, strike: float) -> float:
-    """Price ... (describe it, its parameters and the errors it raises)."""
-    return _pricing.price(spot, strike)
+def intrinsic_value(spot: float, strike: float) -> float:
+    """Return ... (describe it, its parameters and the errors it raises)."""
+    return _pricing.intrinsic_value(spot, strike)
 ```
 
 Type vector and matrix arguments as `npt.NDArray[np.float64]`, state in the
@@ -163,14 +170,16 @@ just py-typecheck
 
 Comments and docstrings follow [writing-docs.md](writing-docs.md).
 
-- **Python docs:** add `.. autofunction:: quant_finance.pricing.price` to
+- **Python docs:** add
+  `.. autofunction:: quant_finance.pricing.intrinsic_value` to
   `python/docs/api.rst`.
 - **Changelog:** add a line under `Unreleased` in `CHANGELOG.md`.
 
 ### 7. Commit
 
-Commit each step separately, for example `C++: Add pricing.price`. Push and open
-a pull request; CI runs every check.
+Commit each step separately, for example
+`C++: Add pricing.intrinsic_value`. Push and open a pull request; CI runs
+every check.
 
 ## Passing arrays between C++ and Python
 
