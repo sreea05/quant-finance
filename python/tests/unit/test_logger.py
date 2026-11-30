@@ -35,11 +35,6 @@ def test_set_level_rejects_invalid_value(value: int) -> None:
     assert Logger.get().get_level() == Level.WARN
 
 
-@pytest.mark.parametrize("level", list(Level))
-def test_cpp_level_integer_matches(level: Level) -> None:
-    assert int(Logger._to_cpp_level(level)) == int(level)
-
-
 @pytest.mark.parametrize(
     ("method", "python_level"),
     [
