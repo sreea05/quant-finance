@@ -208,6 +208,9 @@ py-docs:
 
 # ── Clean ─────────────────────────────────────────────────────────────────────
 
-# Remove all artifacts
+# Remove everything the build and tools create (run `just install` afterwards)
 clean:
-    git clean -Xdf
+    rm -rf {{cpp_dir}}/build {{cpp_dir}}/coverage {{cpp_dir}}/dist {{cpp_dir}}/docs/build {{cpp_dir}}/docs/xml {{cpp_dir}}/vcpkg_installed
+    rm -rf {{py_dir}}/.venv {{py_dir}}/build {{py_dir}}/dist {{py_dir}}/coverage {{py_dir}}/.coverage {{py_dir}}/docs/build
+    rm -rf {{py_dir}}/.mypy_cache {{py_dir}}/.pytest_cache {{py_dir}}/.ruff_cache {{py_dir}}/src/quant_finance/_core.*.so wheelhouse
+    find {{py_dir}} -name __pycache__ -type d -prune -exec rm -rf {} +
