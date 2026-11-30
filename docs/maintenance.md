@@ -81,6 +81,9 @@ Either way, update the supported versions in `README.md` and add a line to
 
 ## One-time setup
 
+- **GitHub → Settings → Branches:** add a branch protection rule (or ruleset)
+  for `main` that requires a pull request and the `CI`, `Wheels` and `Docs`
+  checks to pass. Without it, CI reports failures but does not block merging.
 - **GitHub → Settings → Pages:** set **Source** to **GitHub Actions**, so the docs site can deploy.
 - **GitHub → Settings → Security:** enable private vulnerability reporting.
 
