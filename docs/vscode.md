@@ -6,12 +6,14 @@ they set up and how to use them day to day.
 
 ## Setup
 
-1. Follow [Getting started](../README.md#getting-started) first, including
-   `just install`. The settings point at tools inside `python/.venv`, which
-   that command creates.
-2. Install **gdb** (`sudo apt install gdb` on Debian/Ubuntu). It is needed for
-   C++ debugging.
+Once:
+
+1. Follow [Getting started](../README.md#getting-started), including
+   `just install`.
+2. Install **gdb** (`sudo apt install gdb` on Debian/Ubuntu), for debugging
+   C++.
 3. Open the **repository root** in VS Code (`code .`), not `cpp/` or `python/`.
+   When asked, trust the folder and allow automatic tasks.
 4. Install the recommended extensions when VS Code asks (or run
    **Extensions: Show Recommended Extensions**):
 
@@ -23,30 +25,29 @@ they set up and how to use them day to day.
    | Python (`ms-python.python`) | Python IntelliSense, pytest and debugging |
    | Ruff (`charliermarsh.ruff`) | Python formatting and lint |
 
-**`VCPKG_ROOT` must be visible to VS Code.** CMake reads it to find the C++
-libraries. If VS Code is started from a desktop launcher it may not load the
-profile file where you exported it, and configuring fails with
-`Could not find a package configuration file provided by "GTest"` or similar.
-Either start VS Code from a terminal with `code .`, or export `VCPKG_ROOT` in
-`~/.profile` (read at login) and log out and back in.
+5. Pick a CMake preset (`debug` or `release`) in the status bar, then run
+   **Tasks: Run Task → Set up**. VS Code remembers the preset.
 
-**Opening the folder runs the Set up task** (`.vscode/tasks.json`), which runs
-two tasks in order:
+After that, **opening the folder runs the Set up task** (`.vscode/tasks.json`)
+by itself. It runs two tasks in order, each in its own terminal tab:
 
-1. **Install dependencies**: `just install`, which creates or updates
-   `python/.venv` and the C++ libraries. It is quick when nothing has changed.
-2. **CMake: configure**: configures the selected CMake preset through CMake
-   Tools. It runs only if the install succeeded.
+1. **Install dependencies**: `just install`. It is quick when nothing has
+   changed.
+2. **CMake: configure**: configures the selected preset through CMake Tools.
+   It runs only if the install succeeded.
 
-CMake Tools is set not to configure by itself when the folder opens, because it
-would not wait for the install. The first time you open the repository no
-preset is selected yet, so step 2 does not configure anything: pick a preset
-in the status bar, then run **Tasks: Run Task → Set up** (or **CMake:
-Configure**). VS Code remembers the preset after that.
+CMake Tools does not configure by itself when the folder opens, because it
+would not wait for the install.
 
-VS Code runs the task only in a trusted workspace and only if automatic tasks
-are allowed: if it does not run, run **Tasks: Manage Automatic Tasks** and
-choose **Allow Automatic Tasks**.
+If the task does not run, run **Tasks: Manage Automatic Tasks → Allow
+Automatic Tasks**, then reload the window.
+
+**`VCPKG_ROOT` must be visible to VS Code.** If VS Code is started from a
+desktop launcher it may not have it, and the install fails with
+`VCPKG_ROOT: set VCPKG_ROOT to your vcpkg directory` (CMake: `Could not find a
+package configuration file provided by "GTest"`). Either start VS Code from a
+terminal with `code .`, or export `VCPKG_ROOT` in `~/.profile` (read at login)
+and log out and back in.
 
 ## What the settings do
 
