@@ -12,9 +12,8 @@ A quantitative finance library written in C++ and usable from Python.
 
 ## Getting started
 
-Development is supported on **Linux**; on Windows, use WSL. macOS is untested for
-development (coverage needs GCC's gcov). The library itself is tested on Linux,
-macOS and Windows through the wheel builds in CI.
+This project supports **Linux only** (x86_64 and aarch64), for both development
+and use.
 
 Install these yourself:
 
@@ -53,9 +52,8 @@ find_package(quant_finance CONFIG REQUIRED)
 target_link_libraries(my_app PRIVATE quant_finance::quant_finance)
 ```
 
-Tested on CPython 3.12–3.14 on Linux (x86_64, aarch64), macOS (arm64, x86_64)
-and Windows (x64). Packages are not published; build them locally (see
-[packaging](docs/infrastructure.md#packaging)).
+Tested on CPython 3.12–3.14. Packages are not published; build them locally
+(see [packaging](docs/infrastructure.md#packaging)).
 
 ## Documentation
 
