@@ -23,21 +23,20 @@ void my_function();
  *
  * Longer explanation goes here.  You can use multiple paragraphs.
  *
- * @param mat   The input matrix.  Eigen::Ref avoids copies.
+ * @param mat   The input matrix. Passed as an Eigen::Ref to avoid copies.
  * @param scale Scalar multiplier applied to every element.
  * @return      A new matrix with each element multiplied by @p scale.
  *
  * @par Example
  * @code{.cpp}
  * qf::math::matrix A = qf::math::matrix::Identity(3, 3);
- * auto B = scale_matrix(A, 2.0);
+ * auto B = qf::example::scale_matrix(A, 2.0);
  * @endcode
  *
- * @note Behaviour is undefined if @p scale is NaN.
+ * @note NaN and infinite values propagate according to IEEE 754.
  * @see qf::math::matrix
  */
-qf::math::matrix scale_matrix(Eigen::Ref<const qf::math::matrix> mat,
-                               double scale);
+qf::math::matrix scale_matrix(const Eigen::Ref<const qf::math::matrix>& mat, double scale);
 ```
 
 ### 2. Place the symbol in a group (optional)
