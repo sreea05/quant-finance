@@ -18,19 +18,27 @@ and use.
 Install these yourself:
 
 - a C++20 compiler (GCC or Clang)
+- git, curl, zip, unzip and tar (needed by vcpkg)
 - [uv](https://docs.astral.sh/uv/)
-- [vcpkg](https://vcpkg.io/en/getting-started)
 - [just](https://github.com/casey/just#installation)
+
+Only for some commands:
+
+- Doxygen and Graphviz, for `just cpp-docs`
+- Docker, for `just py-build-wheels`
 
 Everything else (CMake, Ninja, clang-format, pytest, …) is installed for you
 into `python/.venv`.
 
 ```bash
-export VCPKG_ROOT=/path/to/vcpkg   # where you installed vcpkg
+# 1. Install vcpkg at the version this repository pins (any directory works)
+tools/install-vcpkg.sh ~/vcpkg
+export VCPKG_ROOT=~/vcpkg          # add this to your shell profile
 
-just install             # install all dependencies
-just cpp-test-release    # build and run the C++ tests
-just py-test-release     # run the Python tests
+# 2. Install dependencies, build and test
+just install
+just cpp-test-release
+just py-test-release
 ```
 
 Run `just` on its own to list every available command.
