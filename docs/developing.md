@@ -63,6 +63,9 @@ Check invalid inputs and throw `std::invalid_argument`. Python users then get a
 - **Numbers:** compare results with `EXPECT_NEAR` against reference values
   from a trusted source, and note the source in a comment.
 - **Errors:** test every error case too.
+- **Integration tests:** tests that combine several features (for example,
+  building a curve and then pricing with it) go in `cpp/lib/tests/integration/`
+  instead. Add them to `cpp/lib/tests/integration/CMakeLists.txt` the same way.
 
 ```bash
 just cpp-test-release
@@ -152,10 +155,16 @@ a pull request; CI runs every check.
   **Debug**.
 - **C++ called from Python:**
   1. Run `just cpp-build-debug`.
-  2. Start Python.
+  2. Start Python: `cd python && PYTHONPATH=src uv run python`.
   3. In VS Code, run **Attach to pybind11 extension** and pick the Python
      process.
 - **Crashes or races:** run `just cpp-test-asan` or `just cpp-test-tsan`.
-- **C++ log messages:** enable them from Python with
-  `quant_finance.logger.Logger.get().set_level(Level.DEBUG)`, and configure
-  Python's `logging` module to display them.
+- **C++ log messages:** turn them on from Python:
+
+  ```python
+  import logging
+  from quant_finance.logger import Level, Logger
+
+  logging.basicConfig(level=logging.DEBUG)
+  Logger.get().set_level(Level.DEBUG)
+  ```
