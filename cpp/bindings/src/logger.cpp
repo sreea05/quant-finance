@@ -20,8 +20,7 @@ void add_logger(py::module_& parent)
         .value("WARN", qf::logger::level::WARN)
         .value("ERR", qf::logger::level::ERR)
         .value("CRITICAL", qf::logger::level::CRITICAL)
-        .value("OFF", qf::logger::level::OFF)
-        .export_values();
+        .value("OFF", qf::logger::level::OFF);
 
     py::class_<qf::logger>(logger, "logger")
         .def_static("get", &qf::logger::get, py::return_value_policy::reference)
