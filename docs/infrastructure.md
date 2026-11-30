@@ -22,8 +22,8 @@ list them all. Each recipe is defined in the `justfile` at the repository root.
 | **pybind11-stubgen** | Generates Python type hints (`.pyi`) for the C++ module | `justfile` |
 | **Doxygen**, **Sphinx** | API documentation (C++, Python) | `cpp/docs/Doxyfile`, `python/docs/` |
 | **pre-commit** | Checks formatting and lint on every `git commit` | `.pre-commit-config.yaml` |
-| **cibuildwheel** | Builds release wheels for Linux, macOS and Windows | `python/pyproject.toml` |
-| **GitHub Actions** | CI, wheels, releases, docs publishing | `.github/workflows/` |
+| **cibuildwheel** | Builds portable wheels for Linux, macOS and Windows | `python/pyproject.toml` |
+| **GitHub Actions** | CI, cross-platform wheel tests, docs site | `.github/workflows/` |
 | **Dependabot** | Opens weekly PRs to update Actions and Python packages | `.github/dependabot.yml` |
 
 ## Checks
@@ -54,7 +54,7 @@ Compiler warnings are also errors in every local and CI build.
 | Workflow | Runs | Does |
 |----------|------|------|
 | `ci.yml` | Every PR and push to `main` | All the checks above, with GCC and Clang, on Python 3.12, 3.13 and 3.14 |
-| `wheels.yml` | Every PR and push; tags `v*` | Builds and tests wheels on Linux, macOS and Windows. On a tag, also publishes to PyPI and creates a GitHub release. |
+| `wheels.yml` | Every PR and push to `main` | Builds wheels on Linux, macOS and Windows and runs the Python tests against each one |
 | `docs.yml` | Every PR and push to `main` | Builds the docs. On `main`, also publishes them to GitHub Pages. |
 
 ## Build configurations
@@ -69,14 +69,17 @@ C++ builds use CMake presets. Each writes to `cpp/build/<preset>/`.
 
 ## Packaging
 
-| Output | Command | Notes |
-|--------|---------|-------|
-| Development build | `just cpp-build-release` | Copies the compiled module into `python/src/quant_finance/` so tests use it |
-| Wheel for this machine | `just py-build-pkg` | Writes to `python/dist/` |
-| Release wheels | `just py-build-wheels` | Writes to `wheelhouse/`. On Linux, needs Docker. |
-| C++ package | `cmake --install cpp/build/release --component dev --prefix <dir>` | Lets other CMake projects use `find_package(quant_finance)`. See `cpp/test_package/`. |
+Packages can be built locally for testing. Nothing is published to PyPI or any
+other repository.
 
-No source distribution (sdist) is published, only wheels.
+| Package | Command | Output |
+|---------|---------|--------|
+| C++ (headers, static library, CMake config) | `just cpp-build-pkg` | `cpp/dist/` |
+| Python wheel for this machine | `just py-build-pkg` | `python/dist/` |
+| Portable Python wheels (manylinux etc.) | `just py-build-wheels` (on Linux, needs Docker) | `wheelhouse/` |
+
+`just cpp-test-install` checks that the C++ package works, by building
+`cpp/test_package/` against it.
 
 ## Editor (VS Code)
 
