@@ -28,8 +28,9 @@ list them all. Each recipe is defined in the `justfile` at the repository root.
 
 ## Checks
 
-Every check below should pass before merging. CI runs all of them, and
-pre-commit runs the ✓ ones on each commit.
+Every check below must pass before merging. **`just check` runs them all**;
+CI runs them too, and pre-commit runs the ✓ ones on each commit. To fix a
+single failure, run its own command.
 
 | Check | Command | pre-commit |
 |-------|---------|:----------:|

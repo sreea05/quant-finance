@@ -21,10 +21,11 @@ Install these yourself:
 - git, curl, zip, unzip and tar (needed by vcpkg)
 - [uv](https://docs.astral.sh/uv/)
 - [just](https://github.com/casey/just#installation)
+- Doxygen and Graphviz (`sudo apt install doxygen graphviz` on Debian/Ubuntu),
+  for the C++ docs build in `just check`
 
 Only for some commands:
 
-- Doxygen and Graphviz, for `just cpp-docs`
 - Docker, for `just py-build-wheels`
 - gdb, for debugging C++ (see [docs/vscode.md](docs/vscode.md))
 
