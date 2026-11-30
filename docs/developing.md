@@ -78,6 +78,10 @@ Create these files:
 Check invalid inputs and throw `std::invalid_argument`. Python users then get a
 `ValueError` automatically.
 
+If the function takes vectors or matrices, take them as
+`const qf::math::vector_cref&` / `const qf::math::matrix_cref&` and return
+results by value, so they are not copied (see [Passing arrays](#passing-arrays-between-c-and-python)).
+
 ### 2. Test it in C++
 
 - **Test file:** `cpp/lib/tests/unit/test_price.cpp`. Add it to the
@@ -112,6 +116,9 @@ just cpp-test-coverage    # must stay at 100%
   }
   ```
 
+  Mark each vector or matrix argument `.noconvert()`, for example
+  `py::arg("rates").noconvert()`; otherwise pybind11 silently copies arrays
+  that do not fit (see [Passing arrays](#passing-arrays-between-c-and-python)).
 - **Register it:**
   - in `cpp/bindings/src/root.cpp`: `#include "pricing.hpp"` and call
     `add_pricing(parent);`;
@@ -133,6 +140,10 @@ def price(spot: float, strike: float) -> float:
     """Price ... (describe it, its parameters and the errors it raises)."""
     return _pricing.price(spot, strike)
 ```
+
+Type vector and matrix arguments as `npt.NDArray[np.float64]`, state in the
+docstring that they must be C-contiguous, and pass them on unchanged:
+converting them would hide a copy.
 
 Then add `pricing` to the imports and `__all__` in
 `python/src/quant_finance/__init__.py`.
