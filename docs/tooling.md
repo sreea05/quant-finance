@@ -5,6 +5,35 @@ The tooling in this repository: what each tool is for and how to run it.
 Every command goes through [just](https://github.com/casey/just). Run `just` to
 list them all. Each recipe is defined in the `justfile` at the repository root.
 
+## Recipe names
+
+Recipes start with the language (`cpp-` or `py-`). Then:
+
+- **`-check` only checks; without it, the recipe fixes.** `just cpp-format`
+  reformats the code; `just cpp-format-check` reports what would change.
+- **Test recipes name the tests and the build:**
+  `<cpp|py>-test[-unit|-integration]-<debug|release>`. For example,
+  `just cpp-test-unit-debug` runs only the C++ unit tests, in a debug build.
+  Leave out `-unit` / `-integration` to run both. `cpp-test-coverage`,
+  `cpp-test-asan` and `cpp-test-tsan` use their own builds.
+- **Test and package recipes build first**, so you never run tests against stale
+  code.
+
+## `just install`
+
+Run it once after cloning, and again after pulling a change to
+`python/uv.lock` or `cpp/vcpkg.json`. It:
+
+1. Creates `python/.venv` with Python and every dev tool, at the exact
+   versions in `python/uv.lock`.
+2. Builds the C++ libraries listed in `cpp/vcpkg.json` into
+   `cpp/vcpkg_installed/`, using the vcpkg at `$VCPKG_ROOT`. The first run can
+   take several minutes; later runs reuse vcpkg's cache.
+3. Installs the pre-commit git hook.
+
+If the `builtin-baseline` in `cpp/vcpkg.json` changed, first move your vcpkg to
+it with `tools/install-vcpkg.sh "$VCPKG_ROOT"`.
+
 ## Tools
 
 | Tool | What it does here | Configured in |
