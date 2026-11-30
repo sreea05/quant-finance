@@ -27,6 +27,7 @@ One change per commit. Start the subject with the area it changes:
 |--------|----------------|
 | `C++:` | `cpp/`: the library, bindings, CMake, tests, gdb printers |
 | `Python:` | `python/`: the package, tests, packaging config |
+| `C++ & Python:` | Both, when they must change together (e.g. a binding and its wrapper) |
 | `docs:` | Documentation, and the Doxygen and Sphinx configuration |
 | `just:` | `justfile` |
 | `workflows:` | `.github/`: workflows, the setup action, Dependabot |
@@ -44,12 +45,16 @@ For example: `C++: Add pricing.price`.
 - Check inputs and throw `std::invalid_argument` for invalid ones. Python
   users then get a `ValueError`.
 - Document units and conventions (rates, day counts, time) in the header.
-- Use `qf::math::vector` and `qf::math::matrix` for vectors and matrices. They
-  convert to and from numpy automatically.
+- Take vectors and matrices as `const qf::math::vector_cref&` /
+  `const qf::math::matrix_cref&`, and return `qf::math::vector` /
+  `qf::math::matrix` by value. Neither is then copied between C++ and Python
+  (see [zero copy](docs/developing.md#passing-arrays-between-c-and-python)).
 
 ### Bindings
 
 - Name every argument with `py::arg`.
+- Mark every vector and matrix argument `.noconvert()`, so an array that would
+  need a copy is rejected instead of silently copied.
 - Release the GIL for slow functions: add
   `py::call_guard<py::gil_scoped_release>()` to the `def`, as in
   `cpp/bindings/src/example.cpp`.
@@ -59,6 +64,9 @@ For example: `C++: Add pricing.price`.
 
 - Public functions have type hints and a docstring (see
   [docs/writing-docs.md](docs/writing-docs.md)).
+- Type vector and matrix arguments as `npt.NDArray[np.float64]`, and say in the
+  docstring that they must be C-contiguous. Don't convert them in Python: that
+  would hide a copy.
 
 ### Tests
 
