@@ -8,7 +8,7 @@ The code has three layers. Each layer only calls the one below it.
 
 ```
 python/src/quant_finance/   Python package: what Python users import
-        │                     converts inputs, adds docstrings and type hints
+        │                     adds docstrings, type hints and simple checks
         ▼
 cpp/bindings/               pybind11 glue: makes C++ functions callable from Python
         │                     no logic here
