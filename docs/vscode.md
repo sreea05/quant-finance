@@ -30,13 +30,31 @@ profile file where you exported it, and configuring fails with
 Either start VS Code from a terminal with `code .`, or export `VCPKG_ROOT` in
 `~/.profile` (read at login) and log out and back in.
 
+**Opening the folder runs the Set up task** (`.vscode/tasks.json`), which runs
+two tasks in order:
+
+1. **Install dependencies**: `just install`, which creates or updates
+   `python/.venv` and the C++ libraries. It is quick when nothing has changed.
+2. **CMake: configure**: configures the selected CMake preset through CMake
+   Tools. It runs only if the install succeeded.
+
+CMake Tools is set not to configure by itself when the folder opens, because it
+would not wait for the install. The first time you open the repository no
+preset is selected yet, so step 2 does not configure anything: pick a preset
+in the status bar, then run **Tasks: Run Task → Set up** (or **CMake:
+Configure**). VS Code remembers the preset after that.
+
+VS Code runs the task only in a trusted workspace and only if automatic tasks
+are allowed: if it does not run, run **Tasks: Manage Automatic Tasks** and
+choose **Allow Automatic Tasks**.
+
 ## What the settings do
 
 | Setting | Effect |
 |---------|--------|
 | Formatting on save | C++ uses `python/.venv/bin/clang-format` with `cpp/.clang-format`; Python uses the venv's ruff with `python/ruff.toml`. Saved files therefore pass the pre-commit and CI format checks. |
 | Organise imports on save | Python imports are sorted when you save explicitly (Ctrl+S), not on auto-save. |
-| CMake Tools | Uses `cpp/` as the source folder, the venv's CMake and the presets in `cpp/CMakePresets.json`. Builds go to the same `cpp/build/<preset>/` folders as the `just` recipes, so either can be used. |
+| CMake Tools | Uses `cpp/` as the source folder, the venv's CMake and the presets in `cpp/CMakePresets.json`. Does not configure when the folder opens (see [Setup](#setup)). Builds go to the same `cpp/build/<preset>/` folders as the `just` recipes, so either can be used. |
 | Python interpreter | `python/.venv/bin/python`. |
 | pytest | Enabled, run from `python/`. |
 | CTest in the Testing panel | Turned off, so C++ tests are listed once (by TestMate) rather than twice. |
