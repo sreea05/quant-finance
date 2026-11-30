@@ -2,7 +2,7 @@
 
 namespace qf::example
 {
-    qf::math::matrix scale_matrix(const Eigen::Ref<const qf::math::matrix>& mat, const double scale)
+    qf::math::matrix scale_matrix(const qf::math::matrix_cref& mat, const double scale)
     {
         qf::math::matrix result = mat * scale;
         return result;
