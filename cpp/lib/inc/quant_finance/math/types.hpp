@@ -5,6 +5,7 @@
 /// @file types.hpp
 /// @brief Common linear algebra type aliases used throughout the quant_finance library.
 
+/// @brief Linear algebra types shared by the whole library.
 namespace qf::math
 {
     /// @brief A dynamic-size column vector of double-precision floating-point values.
