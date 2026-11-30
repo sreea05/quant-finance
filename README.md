@@ -46,8 +46,11 @@ Run `just` on its own to list every available command.
 
 ## Usage
 
-Python. Build a wheel, then install it into any environment that uses the same
-Python version as `python/.venv`:
+Packages are not published; build them locally (see
+[packaging](docs/tooling.md#packaging)).
+
+Python (CPython 3.12–3.14). Build a wheel, then install it into any environment
+that uses the same Python version as `python/.venv`:
 
 ```bash
 just py-build-pkg
@@ -68,21 +71,18 @@ find_package(quant_finance CONFIG REQUIRED)
 target_link_libraries(my_app PRIVATE quant_finance::quant_finance)
 ```
 
-Tested on CPython 3.12–3.14. Packages are not published; build them locally
-(see [packaging](docs/tooling.md#packaging)).
-
 ## Documentation
 
 | I want to… | Read |
 |------------|------|
 | Write code in this repository | [docs/developing.md](docs/developing.md) |
-| Set up VS Code (tests, debugging) | [docs/vscode.md](docs/vscode.md) |
+| Know the rules a change must follow, and open a pull request | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Document my code (C++ and Python) | [docs/writing-docs.md](docs/writing-docs.md) |
+| Set up VS Code (tests, debugging) | [docs/vscode.md](docs/vscode.md) |
 | Understand the tooling (build, checks, CI) | [docs/tooling.md](docs/tooling.md) |
-| Keep the repository healthy (updates, versions) | [docs/maintenance.md](docs/maintenance.md) |
-| Know the conventions and versioning rules | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | See what changed | [CHANGELOG.md](CHANGELOG.md) |
 | Report a security issue | [SECURITY.md](SECURITY.md) |
+| Maintain the repository: updates, releases, GitHub settings (maintainers) | [docs/maintenance.md](docs/maintenance.md) |
 
 ## License
 
