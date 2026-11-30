@@ -192,9 +192,18 @@ Comments and docstrings follow [writing-docs.md](writing-docs.md).
 
 ### 7. Commit
 
-Commit each step separately, for example
-`C++: Add pricing.intrinsic_value`. Push and open a pull request; CI runs
-every check.
+Commit in three parts, so that every commit passes the checks:
+
+| Commit | Steps | Example subject |
+|--------|-------|-----------------|
+| The C++ function and its tests | 1–2 | `C++: Add pricing.intrinsic_value` |
+| The binding, wrapper, stubs and Python tests | 3–5 | `C++ & Python: Expose pricing.intrinsic_value` |
+| The docs and changelog | 6 | `docs: Document pricing.intrinsic_value` |
+
+The binding and its wrapper must be in the same commit:
+`tests/unit/test_bindings.py` fails if a binding has no wrapper.
+
+Then push and open a pull request; CI runs every check.
 
 ## Passing arrays between C++ and Python
 
