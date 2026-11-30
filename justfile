@@ -10,10 +10,10 @@ default:
 
 # ── Dependencies ──────────────────────────────────────────────────────────────
 
-# Install all dependencies
+# Install all dependencies (uses $VCPKG_ROOT/vcpkg, never a vcpkg found on PATH)
 install:
     cd {{py_dir}} && uv sync
-    cd {{cpp_dir}} && vcpkg install --x-feature=tests
+    cd {{cpp_dir}} && "${VCPKG_ROOT:?set VCPKG_ROOT to your vcpkg directory (see README)}/vcpkg" install --x-feature=tests
     uv run --project {{py_dir}} pre-commit install
 
 # ── C++ build ─────────────────────────────────────────────────────────────────
