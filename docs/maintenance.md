@@ -37,10 +37,11 @@ The C++ libraries are pinned to one vcpkg commit: `builtin-baseline` in
 1. Copy the SHA of a newer commit from
    [microsoft/vcpkg](https://github.com/microsoft/vcpkg/commits/master) into
    `builtin-baseline`.
-2. Update your local vcpkg checkout to that commit, then reinstall:
+2. Move your vcpkg to that commit (the script reads it from `cpp/vcpkg.json`),
+   then reinstall:
 
    ```bash
-   git -C "$VCPKG_ROOT" fetch && git -C "$VCPKG_ROOT" checkout <sha>
+   tools/install-vcpkg.sh "$VCPKG_ROOT"
    just install
    ```
 
