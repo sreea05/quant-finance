@@ -22,7 +22,8 @@ Recipes start with the language (`cpp-` or `py-`). Then:
 ## `just install`
 
 Run it once after cloning, and again after pulling a change to
-`python/uv.lock` or `cpp/vcpkg.json`. It:
+`python/uv.lock` or `cpp/vcpkg.json`. VS Code runs it for you each time you
+open the folder (see [vscode.md](vscode.md#setup)). It:
 
 1. Creates `python/.venv` with Python and every dev tool, at the exact
    versions in `python/uv.lock`.
@@ -80,7 +81,7 @@ Only add versions that are at least two weeks old.
 | **Doxygen**, **Sphinx** | API documentation (C++, Python) | `cpp/docs/Doxyfile`, `python/docs/` |
 | **pre-commit** | Checks formatting and lint on every `git commit` | `.pre-commit-config.yaml` |
 | **cibuildwheel** | Builds portable Linux wheels (manylinux) | `python/pyproject.toml` |
-| **GitHub Actions** | CI, wheel tests, docs site | `.github/workflows/` |
+| **GitHub Actions** | CI: checks, tests, wheel builds, docs builds | `.github/workflows/` |
 | **Dependabot** | Opens weekly PRs to update Actions and Python packages | `.github/dependabot.yml` |
 
 ## Checks
@@ -136,7 +137,7 @@ other repository.
 |---------|---------|--------|
 | C++ (headers, static library, CMake config) | `just cpp-build-pkg` | `cpp/dist/` |
 | Python wheel for this machine | `just py-build-pkg` | `python/dist/` |
-| Portable Python wheels (manylinux etc.) | `just py-build-wheels` (on Linux, needs Docker) | `wheelhouse/` |
+| Portable Python wheels (manylinux etc.) | `just py-build-wheels` (needs Docker) | `wheelhouse/` |
 
 `just cpp-test-install` checks that the C++ package works, by building
 `cpp/test_package/` against it.
