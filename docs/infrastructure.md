@@ -22,7 +22,7 @@ list them all. Each recipe is defined in the `justfile` at the repository root.
 | **pybind11-stubgen** | Generates Python type hints (`.pyi`) for the C++ module | `justfile` |
 | **Doxygen**, **Sphinx** | API documentation (C++, Python) | `cpp/docs/Doxyfile`, `python/docs/` |
 | **pre-commit** | Checks formatting and lint on every `git commit` | `.pre-commit-config.yaml` |
-| **cibuildwheel** | Builds portable wheels for Linux, macOS and Windows | `python/pyproject.toml` |
+| **cibuildwheel** | Builds portable Linux wheels (manylinux) | `python/pyproject.toml` |
 | **GitHub Actions** | CI, cross-platform wheel tests, docs site | `.github/workflows/` |
 | **Dependabot** | Opens weekly PRs to update Actions and Python packages | `.github/dependabot.yml` |
 
@@ -54,7 +54,7 @@ Compiler warnings are also errors in every local and CI build.
 | Workflow | Runs | Does |
 |----------|------|------|
 | `ci.yml` | Every PR and push to `main` | All the checks above, with GCC and Clang, on Python 3.12, 3.13 and 3.14 |
-| `wheels.yml` | Every PR and push to `main` | Builds wheels on Linux, macOS and Windows and runs the Python tests against each one |
+| `wheels.yml` | Every PR and push to `main` | Builds manylinux wheels (x86_64, aarch64) and runs the Python tests against each one |
 | `docs.yml` | Every PR and push to `main` | Builds the docs. On `main`, also publishes them to GitHub Pages. |
 
 ## Build configurations
