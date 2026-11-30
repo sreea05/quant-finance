@@ -8,6 +8,7 @@
     "cmake.sourceDirectory": "${workspaceFolder}/cpp",
     "cmake.cmakePath": "${workspaceFolder}/python/.venv/bin/cmake",
     "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": false,
     "cmake.ctest.testExplorerIntegrationEnabled": false,
     "testMate.cpp.debug.configTemplate": {
         "type": "cppdbg",

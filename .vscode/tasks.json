@@ -1,0 +1,44 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Set up",
+            "detail": "Install dependencies, then configure CMake (runs when the folder opens)",
+            "dependsOn": ["Install dependencies", "CMake: configure"],
+            "dependsOrder": "sequence",
+            "runOptions": {
+                "runOn": "folderOpen"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Install dependencies",
+            "detail": "just install: Python venv, vcpkg C++ libraries, pre-commit hook",
+            "type": "shell",
+            "command": "just install",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "reveal": "always",
+                "focus": false,
+                "panel": "dedicated",
+                "close": false
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "CMake: configure",
+            "detail": "Configure the selected CMake preset through CMake Tools",
+            "type": "cmake",
+            "command": "configure",
+            "presentation": {
+                "reveal": "always",
+                "focus": false,
+                "panel": "dedicated",
+                "close": false
+            },
+            "problemMatcher": []
+        }
+    ]
+}
