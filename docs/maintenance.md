@@ -60,7 +60,7 @@ Dependabot cannot update these. Bump them by hand.
 
 ## Python versions
 
-**To add 3.N** (once numpy has wheels for it), add it in two places:
+**To add 3.N** (once numpy has wheels for it):
 
 - `"cp3N-*"` in `[tool.cibuildwheel] build`, in `python/pyproject.toml`
 - `"3.N"` in `matrix.python`, in `.github/workflows/ci.yml`
@@ -70,12 +70,19 @@ Dependabot cannot update these. Bump them by hand.
 - `requires-python`, in `python/pyproject.toml`
 - `target-version`, in `python/ruff.toml`
 - `python_version`, in `python/mypy.ini`
-- `python/.python-version` (the default development Python), if it was the dropped version
 
 Then run `cd python && uv lock`.
 
-Either way, update the supported versions in `README.md` and add a line to
-`CHANGELOG.md`.
+**The default Python** (3.13 now) is used for development, coverage and the
+lint job. If you drop it, pick a new one and change it everywhere at once:
+
+- `python/.python-version`
+- `default:` of `python-version`, in `.github/actions/setup/action.yml`
+- `matrix.python == '…'` in `COVERAGE`, in `.github/workflows/ci.yml`. If this
+  matches no matrix entry, coverage silently stops running.
+
+**Either way**, update the versions listed in `README.md` (Usage) and
+`docs/tooling.md` (CI), and add a line to `CHANGELOG.md`.
 
 ## Releasing a version
 
