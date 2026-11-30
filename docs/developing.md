@@ -40,6 +40,9 @@ cd python && PYTHONPATH=src uv run python
 
 ## Adding a feature
 
+The rules every change must follow are in
+[CONTRIBUTING.md](../CONTRIBUTING.md#conventions).
+
 The example adds `price(spot, strike)` to a new area called `pricing`. Replace
 the names with your own.
 
@@ -136,18 +139,6 @@ just py-typecheck
 
 Commit each step separately, for example `C++: Add pricing.price`. Push and open
 a pull request; CI runs every check.
-
-## Rules
-
-- **Validate inputs in C++**, and document units and conventions (rates, day
-  counts, time) in the header.
-- **Use `qf::math::vector` / `qf::math::matrix`** for vectors and matrices.
-  They convert to and from numpy automatically.
-- **Release the GIL for slow functions:** add
-  `py::call_guard<py::gil_scoped_release>()` to the `def`, as in
-  `cpp/bindings/src/example.cpp`.
-- **Don't silence a failing check** (warning, clang-tidy, coverage) without a
-  comment explaining why.
 
 ## Debugging
 

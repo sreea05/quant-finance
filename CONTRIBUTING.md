@@ -1,25 +1,80 @@
 # Contributing
 
-Start with [docs/developing.md](docs/developing.md).
+New here? Set up with [Getting started](README.md#getting-started), then read
+[docs/developing.md](docs/developing.md).
 
-## Before opening a pull request
+This file is the single list of rules a change must follow.
 
-Run the checks listed in [docs/tooling.md](docs/tooling.md#checks).
-CI runs them all on every pull request. Once branch protection is enabled
-(see [one-time setup](docs/maintenance.md#one-time-setup)), a pull request
-cannot be merged until they pass.
+## Making a change
+
+1. Create a branch from `main`.
+2. Make the change, following the [conventions](#conventions) below.
+3. Run the checks listed in [docs/tooling.md](docs/tooling.md#checks).
+   pre-commit runs the formatting and lint checks on every commit.
+4. Push the branch and open a pull request against `main`.
+
+CI runs every check on the pull request. Once branch protection is enabled (see
+[one-time setup](docs/maintenance.md#one-time-setup)), a pull request cannot be
+merged until they all pass.
 
 ## Conventions
 
-- **Commits:** one change per commit, with the subject prefixed by its area:
-  `C++:`, `Python:`, `workflows:`, `just:`, `docs:`.
-- **C++:** public code lives in namespace `qf`, and every public symbol has a
-  Doxygen comment (see [cpp/docs/WRITING_DOCS.md](cpp/docs/WRITING_DOCS.md)).
-- **Python:** public functions have type hints and docstrings.
-- **Bindings:** name every argument with `py::arg`, and run `just py-stubs`
-  after any change.
-- **Changelog:** every user-visible change gets a line in
-  [CHANGELOG.md](CHANGELOG.md).
+### Commits
+
+One change per commit. Start the subject with the area it changes:
+
+| Prefix | For changes to |
+|--------|----------------|
+| `C++:` | `cpp/`: the library, bindings, CMake, tests, gdb printers |
+| `Python:` | `python/`: the package, tests, packaging config |
+| `docs:` | Documentation, and the Doxygen and Sphinx configuration |
+| `just:` | `justfile` |
+| `workflows:` | `.github/`: workflows, the setup action, Dependabot |
+| `tools:` | `tools/` and `.pre-commit-config.yaml` |
+| `vscode:` | `.vscode/` |
+
+For example: `C++: Add pricing.price`.
+
+### C++
+
+- Public code lives in namespace `qf`.
+- Every public symbol has a Doxygen comment (see
+  [cpp/docs/WRITING_DOCS.md](cpp/docs/WRITING_DOCS.md)). The docs build fails
+  otherwise.
+- Check inputs and throw `std::invalid_argument` for invalid ones. Python
+  users then get a `ValueError`.
+- Document units and conventions (rates, day counts, time) in the header.
+- Use `qf::math::vector` and `qf::math::matrix` for vectors and matrices. They
+  convert to and from numpy automatically.
+
+### Bindings
+
+- Name every argument with `py::arg`.
+- Release the GIL for slow functions: add
+  `py::call_guard<py::gil_scoped_release>()` to the `def`, as in
+  `cpp/bindings/src/example.cpp`.
+- Run `just py-stubs` after any change, and commit the updated stubs.
+
+### Python
+
+- Public functions have type hints and a docstring.
+
+### Tests
+
+- Coverage stays at 100% for C++ and Python.
+- Numerical results are checked against reference values from a trusted
+  source, noted in a comment.
+- Every error case is tested.
+
+### Checks
+
+Don't silence a failing check (warning, clang-tidy, coverage) without a comment
+explaining why.
+
+### Changelog
+
+Every user-visible change gets a line under `Unreleased` in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Versioning
 
