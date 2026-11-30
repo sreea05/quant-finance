@@ -7,8 +7,8 @@ The API reference is generated from comments in the code:
 | C++ | Doxygen | `just cpp-docs` | `cpp/docs/build/index.html` |
 | Python | Sphinx | `just py-docs` | `python/docs/build/index.html` |
 
-Both builds fail on warnings. CI builds them on every pull request and
-publishes them to GitHub Pages from `main`.
+Both builds fail on warnings. CI builds them on every pull request and push to
+`main` to check they still build. Nothing is published.
 
 ## C++ (Doxygen)
 
