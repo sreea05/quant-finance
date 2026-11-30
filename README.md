@@ -42,15 +42,16 @@ from quant_finance.example import scale_matrix
 scale_matrix([[1.0, 2.0], [3.0, 4.0]], 2.0)   # array([[2., 4.], [6., 8.]])
 ```
 
-C++ (after `cmake --install`, see [infrastructure](docs/infrastructure.md#packaging)):
+C++ (build the package with `just cpp-build-pkg`, then add `cpp/dist` to `CMAKE_PREFIX_PATH`):
 
 ```cmake
 find_package(quant_finance CONFIG REQUIRED)
 target_link_libraries(my_app PRIVATE quant_finance::quant_finance)
 ```
 
-Supported: CPython 3.12–3.14 on Linux (x86_64, aarch64), macOS (arm64, x86_64)
-and Windows (x64).
+Tested on CPython 3.12–3.14 on Linux (x86_64, aarch64), macOS (arm64, x86_64)
+and Windows (x64). Packages are not published; build them locally (see
+[packaging](docs/infrastructure.md#packaging)).
 
 ## Documentation
 
@@ -58,7 +59,7 @@ and Windows (x64).
 |------------|------|
 | Write code in this repository | [docs/developing.md](docs/developing.md) |
 | Understand the tooling (build, checks, CI) | [docs/infrastructure.md](docs/infrastructure.md) |
-| Keep the repository healthy (updates, releases) | [docs/maintenance.md](docs/maintenance.md) |
+| Keep the repository healthy (updates, versions) | [docs/maintenance.md](docs/maintenance.md) |
 | Know the conventions and versioning rules | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | See what changed | [CHANGELOG.md](CHANGELOG.md) |
 | Report a security issue | [SECURITY.md](SECURITY.md) |
