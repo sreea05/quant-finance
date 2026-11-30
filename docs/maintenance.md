@@ -25,6 +25,9 @@ Dependabot opens weekly PRs for GitHub Actions and Python packages.
    - **clang-format** update: run `just cpp-format` and commit.
    - **clang-tidy, ruff or mypy** update: fix the new findings.
    - **pybind11 or pybind11-stubgen** update: run `just py-stubs` and commit.
+3. Keep `clang-format` and `clang-tidy` on the same major version (both are in
+   `python/pyproject.toml`). If Dependabot bumps only one of them to a new major,
+   bump the other in the same PR.
 
 ## C++ libraries
 
