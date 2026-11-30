@@ -10,7 +10,8 @@ This file is the single list of rules a change must follow.
 1. Create a branch from `main`.
 2. Make the change, following the [conventions](#conventions) below.
 3. Run `just check`. It runs every check CI runs (listed in
-   [docs/tooling.md](docs/tooling.md#checks)) and takes about a minute.
+   [docs/tooling.md](docs/tooling.md#checks)), with one compiler and one
+   Python version, and takes a few minutes.
    pre-commit also runs the formatting and lint checks on every commit.
 4. Push the branch and open a pull request against `main`.
 
