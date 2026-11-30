@@ -22,8 +22,9 @@ will contain.
 - `qf::logger` / `quant_finance.logger`: a process-wide logger, off by default.
   In C++ it writes to stderr, or to a callback set with `set_callback`. In
   Python, messages go to the `logging` logger `"quant_finance"`; switch back to
-  stderr with `Logger.get().forward_to_python_logging(False)`. An invalid level
-  raises `std::invalid_argument` (`ValueError` in Python).
+  stderr with `Logger.get().forward_to_python_logging(False)`. Python code can
+  also emit messages through it (`Logger.get().info(...)` and so on). An invalid
+  level raises `std::invalid_argument` (`ValueError` in Python).
 - `qf::version` (`quant_finance/version.hpp`) and `quant_finance.__version__`.
 - Type stubs and a `py.typed` marker, so type checkers understand the package.
 - A CMake package: `find_package(quant_finance)` and

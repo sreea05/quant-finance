@@ -5,7 +5,6 @@ import threading
 
 import pytest
 
-from quant_finance._core import logger as _core_logger
 from quant_finance.logger import PYTHON_LOGGER_NAME, TRACE, Level, Logger
 
 
@@ -41,9 +40,6 @@ def test_cpp_level_integer_matches(level: Level) -> None:
     assert int(Logger._to_cpp_level(level)) == int(level)
 
 
-_CPP = _core_logger.logger.get()
-
-
 @pytest.mark.parametrize(
     ("method", "python_level"),
     [
@@ -60,7 +56,7 @@ def test_cpp_messages_reach_python_logging(
 ) -> None:
     Logger.get().set_level(Level.TRACE)
     with caplog.at_level(TRACE, logger=PYTHON_LOGGER_NAME):
-        getattr(_CPP, method)(f"{method} message")
+        getattr(Logger.get(), method)(f"{method} message")
     assert [(r.name, r.levelno, r.getMessage()) for r in caplog.records] == [
         (PYTHON_LOGGER_NAME, python_level, f"{method} message")
     ]
@@ -69,8 +65,8 @@ def test_cpp_messages_reach_python_logging(
 def test_cpp_level_filters_before_python_logging(caplog: pytest.LogCaptureFixture) -> None:
     Logger.get().set_level(Level.WARN)
     with caplog.at_level(TRACE, logger=PYTHON_LOGGER_NAME):
-        _CPP.info("hidden")
-        _CPP.warn("shown")
+        Logger.get().info("hidden")
+        Logger.get().warn("shown")
     assert [r.getMessage() for r in caplog.records] == ["shown"]
 
 
@@ -80,8 +76,8 @@ def test_forwarding_can_be_disabled(
     Logger.get().set_level(Level.INFO)
     Logger.get().forward_to_python_logging(False)
     with caplog.at_level(TRACE, logger=PYTHON_LOGGER_NAME):
-        _CPP.info("to stderr")
-        _CPP.flush()
+        Logger.get().info("to stderr")
+        Logger.get().flush()
     assert caplog.records == []
     assert "[quant_finance] [info] to stderr" in capfd.readouterr().err
 
@@ -92,7 +88,7 @@ def test_forwarding_from_other_threads(caplog: pytest.LogCaptureFixture) -> None
 
         def worker() -> None:
             for _ in range(100):
-                _CPP.info("x")
+                Logger.get().info("x")
 
         threads = [threading.Thread(target=worker) for _ in range(4)]
         for t in threads:

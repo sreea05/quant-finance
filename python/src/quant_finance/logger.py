@@ -137,6 +137,60 @@ class Logger:
         """
         self._logger.set_callback(_forward_to_python_logging if enabled else None)
 
+    def trace(self, message: str) -> None:
+        """Emit *message* through the C++ logger at :attr:`Level.TRACE`.
+
+        Like every C++ message, it is dropped if below the active level, and
+        otherwise forwarded to :mod:`logging` (or written to stderr, see
+        :meth:`forward_to_python_logging`).
+
+        :param message: The message text.
+        """
+        self._logger.trace(message)
+
+    def debug(self, message: str) -> None:
+        """Emit *message* through the C++ logger at :attr:`Level.DEBUG`.
+
+        :param message: The message text.
+        """
+        self._logger.debug(message)
+
+    def info(self, message: str) -> None:
+        """Emit *message* through the C++ logger at :attr:`Level.INFO`.
+
+        :param message: The message text.
+        """
+        self._logger.info(message)
+
+    def warn(self, message: str) -> None:
+        """Emit *message* through the C++ logger at :attr:`Level.WARN`.
+
+        :param message: The message text.
+        """
+        self._logger.warn(message)
+
+    def error(self, message: str) -> None:
+        """Emit *message* through the C++ logger at :attr:`Level.ERR`.
+
+        :param message: The message text.
+        """
+        self._logger.error(message)
+
+    def critical(self, message: str) -> None:
+        """Emit *message* through the C++ logger at :attr:`Level.CRITICAL`.
+
+        :param message: The message text.
+        """
+        self._logger.critical(message)
+
+    def flush(self) -> None:
+        """Flush C++ log output written to stderr.
+
+        Only needed when forwarding to :mod:`logging` is off; forwarded
+        messages are not buffered by the C++ logger.
+        """
+        self._logger.flush()
+
     @staticmethod
     def _to_cpp_level(level: Level) -> _logger.level:
         """Convert a Python :class:`Level` to the underlying C++ ``level`` enum."""
