@@ -1,6 +1,7 @@
-# Maintaining the tooling
+# Maintaining the repository
 
-The routine tasks that keep this repository healthy.
+For maintainers: keeping dependencies and tools up to date, releasing a
+version, and the GitHub settings the repository relies on.
 
 ## Routine tasks
 
@@ -11,7 +12,7 @@ The routine tasks that keep this repository healthy.
 | Update tools Dependabot can't | Every few months | [Manual versions](#manual-versions) |
 | Add a new Python version | Each October, when CPython releases one | [Python versions](#python-versions) |
 | Drop an old Python version | When it reaches end of life | [Python versions](#python-versions) |
-| Change the version | When you decide to | [Version](#version) |
+| Release a version | When you decide to | [Releasing a version](#releasing-a-version) |
 
 Only adopt new versions that are **at least two weeks old**. Dependabot already
 waits 14 days.
@@ -76,7 +77,7 @@ Then run `cd python && uv lock`.
 Either way, update the supported versions in `README.md` and add a line to
 `CHANGELOG.md`.
 
-## Version
+## Releasing a version
 
 1. Set the new version in `project(quant_finance VERSION x.y.z)` in
    `cpp/CMakeLists.txt`.
