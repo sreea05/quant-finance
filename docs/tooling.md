@@ -23,7 +23,7 @@ list them all. Each recipe is defined in the `justfile` at the repository root.
 | **Doxygen**, **Sphinx** | API documentation (C++, Python) | `cpp/docs/Doxyfile`, `python/docs/` |
 | **pre-commit** | Checks formatting and lint on every `git commit` | `.pre-commit-config.yaml` |
 | **cibuildwheel** | Builds portable Linux wheels (manylinux) | `python/pyproject.toml` |
-| **GitHub Actions** | CI, cross-platform wheel tests, docs site | `.github/workflows/` |
+| **GitHub Actions** | CI, wheel tests, docs site | `.github/workflows/` |
 | **Dependabot** | Opens weekly PRs to update Actions and Python packages | `.github/dependabot.yml` |
 
 ## Checks
@@ -47,15 +47,17 @@ pre-commit runs the ✓ ones on each commit.
 | C++ package installs and links | `just cpp-test-install` | |
 | Docs build without warnings | `just cpp-docs`, `just py-docs` | |
 
-Compiler warnings are also errors in every local and CI build.
+Compiler warnings are also errors in every `just` build and in `ci.yml`. Wheel
+builds (`just py-build-pkg`, `just py-build-wheels`, `wheels.yml`) keep them as
+warnings, so a newer compiler cannot break a package build.
 
 ## CI
 
 | Workflow | Runs | Does |
 |----------|------|------|
-| `ci.yml` | Every PR and push to `main` | All the checks above, with GCC and Clang, on Python 3.12, 3.13 and 3.14 |
+| `ci.yml` | Every PR and push to `main` | Formatting, lint, types, clang-tidy and stubs once; tests and the package check with GCC and Clang on Python 3.12, 3.13 and 3.14; coverage once (GCC, Python 3.13); both sanitizers |
 | `wheels.yml` | Every PR and push to `main` | Builds manylinux wheels (x86_64, aarch64) and runs the Python tests against each one |
-| `docs.yml` | Every PR and push to `main` | Builds the docs. On `main`, also publishes them to GitHub Pages. |
+| `docs.yml` | Every PR and push to `main` | Builds the C++ and Python docs (warnings fail the build). On `main`, also publishes them to GitHub Pages. |
 
 ## Build configurations
 
