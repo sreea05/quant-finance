@@ -160,7 +160,13 @@ from quant_finance._core import pricing as _pricing
 
 
 def intrinsic_value(spot: float, strike: float) -> float:
-    """Return ... (describe it, its parameters and the errors it raises)."""
+    """Return the intrinsic value of a call option, ``max(spot - strike, 0)``.
+
+    :param spot: Spot price, in currency units.
+    :param strike: Strike price, in the same units as *spot*.
+    :return: The intrinsic value, in the same units as *spot*.
+    :raises ValueError: If *spot* or *strike* is not positive.
+    """
     return _pricing.intrinsic_value(spot, strike)
 ```
 
