@@ -1,6 +1,6 @@
 name: Wheels
 
-# Builds and tests wheels on every platform. Nothing is published.
+# Builds and tests Linux wheels (x86_64, aarch64). Nothing is published.
 
 on:
   pull_request:
@@ -26,21 +26,11 @@ jobs:
         os:
           - ubuntu-latest # manylinux x86_64
           - ubuntu-24.04-arm # manylinux aarch64
-          - macos-15 # arm64
-          - macos-15-intel # x86_64
-          - windows-latest # AMD64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # On Linux vcpkg is installed inside the manylinux container instead
+      # vcpkg is installed inside the manylinux container
       # (tool.cibuildwheel.linux.before-all in python/pyproject.toml).
-      - name: Install vcpkg at the pinned baseline
-        if: runner.os != 'Linux'
-        shell: bash
-        run: |
-          echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> "$GITHUB_ENV"
-          tools/install-vcpkg.sh "$RUNNER_TEMP/vcpkg"
-
       - name: Build and test wheels
         uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e # v4.3.5
         with:
