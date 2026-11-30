@@ -75,6 +75,11 @@ cpp-test-tsan:
     cd {{cpp_dir}} && "{{cmake_exe}}" --build --preset tsan
     cd {{cpp_dir}} && "{{ctest_exe}}" --preset tsan --output-junit test-results/all.xml
 
+# Build the C++ package (headers, static library, CMake config) into cpp/dist/ (local testing only)
+cpp-build-pkg: cpp-build-release
+    rm -rf {{cpp_dir}}/dist
+    "{{cmake_exe}}" --install {{cpp_dir}}/build/release --component dev --prefix {{cpp_dir}}/dist
+
 # Install the C++ library to a temp prefix and build cpp/test_package against it
 cpp-test-install: cpp-build-release
     #!/usr/bin/env bash
@@ -117,7 +122,7 @@ py-test-coverage: cpp-build-release
 
 # ── Python package ───────────────────────────────────────────────────────────
 
-# Build a distributable Python wheel
+# Build a Python wheel for this machine into python/dist/ (local testing only)
 py-build-pkg:
     cd {{py_dir}} && uv build --wheel
 
@@ -142,7 +147,7 @@ py-stubs-check: cpp-build-release
     diff -ru src/quant_finance/_core "$tmp/quant_finance/_core" \
         || { echo "Stubs are out of date: run 'just py-stubs'"; exit 1; }
 
-# Build release wheels for this platform with cibuildwheel (output: wheelhouse/)
+# Build portable wheels for this platform with cibuildwheel into wheelhouse/ (local testing only)
 py-build-wheels *args:
     uvx cibuildwheel@4.3.5 {{args}} {{py_dir}}
 
