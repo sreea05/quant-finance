@@ -5,94 +5,167 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# A new push to a pull request cancels its older run; runs on main always finish.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
     name: Lint and static analysis
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
 
-      - name: uv lockfile is up to date
+      - name: Check the uv lockfile is up to date
         run: cd python && uv lock --check
-      - name: C++ format check
+      - name: Check the C++ formatting
         run: just cpp-format-check
-      - name: Python format check
+      - name: Check the Python formatting
         run: just py-format-check
-      - name: Python lint check
+      - name: Check the Python code (ruff)
         run: just py-lint-check
-      - name: Python type check
+      - name: Check the Python types (mypy)
         run: just py-type-check
-      - name: clang-tidy
+      - name: Check the C++ code (clang-tidy)
         run: just cpp-tidy
-      - name: Type stubs are up to date
+      - name: Check the type stubs are up to date
         run: just py-stubs-check
 
-  test:
-    name: Test (${{ matrix.compiler }}, Python ${{ matrix.python }})
-    runs-on: ubuntu-latest
+  # The C++ tests and package with each compiler, and the Python tests against
+  # bindings built with it (default Python version).
+  cpp:
+    name: C++ (${{ matrix.compiler }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         compiler: [gcc, clang]
-        python: ["3.12", "3.13", "3.14"]
     env:
       CC: ${{ matrix.compiler == 'clang' && 'clang' || 'gcc' }}
       CXX: ${{ matrix.compiler == 'clang' && 'clang++' || 'g++' }}
-      COVERAGE: ${{ matrix.compiler == 'gcc' && matrix.python == '3.13' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
         with:
-          python-version: ${{ matrix.python }}
           cache-key: ${{ matrix.compiler }}
 
-      - name: C++ tests (release)
+      - name: Run the C++ tests
         run: just cpp-test
-      - name: Python tests (release)
+      - name: Run the Python tests
         run: just py-test
-      - name: C++ tests with coverage (debug, enforces 100%)
-        if: env.COVERAGE == 'true'
-        run: just cpp-test-coverage
-      - name: Python tests with coverage (enforces 100%)
-        if: env.COVERAGE == 'true'
-        run: just py-test-coverage
-      - name: C++ package zip works in another project
+      - name: Check the C++ package zip works in another project
         run: just cpp-package
 
-      - name: Upload test results
+      - name: Attach the test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results-${{ matrix.compiler }}-py${{ matrix.python }}
+          name: test-results-${{ matrix.compiler }}
           path: |
             cpp/build/*/test-results/
             python/test-results/
           if-no-files-found: ignore
+          retention-days: 14
+
+  # The Python tests on the other supported Python versions.
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Run the Python tests
+        run: just py-test
+
+      - name: Attach the test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-python-${{ matrix.python }}
+          path: python/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+
+      - name: Check the C++ coverage is 100%
+        run: just cpp-test-coverage
+      - name: Check the Python coverage is 100%
+        run: just py-test-coverage
 
   sanitizers:
     name: Sanitizer (${{ matrix.sanitizer }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         sanitizer: [asan, tsan]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
 
-      # Recent runner kernels use more mmap entropy than TSan supports.
-      - name: Reduce ASLR entropy for ThreadSanitizer
+      # The runner's kernel uses more address randomisation than TSan supports.
+      - name: Reduce address randomisation for ThreadSanitizer
         if: matrix.sanitizer == 'tsan'
         run: sudo sysctl vm.mmap_rnd_bits=28
 
-      - name: C++ tests under ${{ matrix.sanitizer }}
+      - name: Run the C++ tests under ${{ matrix.sanitizer }}
         run: just cpp-test ${{ matrix.sanitizer }}
+
+  docs:
+    name: Docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          cpp: "false"
+
+      - name: Install Doxygen and Graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends doxygen graphviz
+
+      # Both builds fail on warnings.
+      - name: Build the C++ API docs (Doxygen)
+        run: just cpp-docs
+      - name: Build the Python API docs (Sphinx)
+        run: just py-docs
+

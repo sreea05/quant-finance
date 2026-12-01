@@ -1,13 +1,19 @@
-name: Set up toolchain
-description: Install uv, just and vcpkg (pinned baseline, cached binaries), then run `just install`.
+name: Set up the toolchain
+description: >-
+  Install uv and just, then the project's dependencies: `just install` (Python
+  tools and, via vcpkg, the C++ libraries), or only the Python tools when
+  `cpp` is false.
 
 inputs:
   python-version:
-    description: Python version for the uv-managed virtual environment
-    default: "3.13"
+    description: Python version to use; empty means python/.python-version
+    default: ""
+  cpp:
+    description: Also install vcpkg and the C++ libraries ("true" or "false")
+    default: "true"
   cache-key:
-    description: Extra key component for the vcpkg binary cache (e.g. compiler)
-    default: default
+    description: Extra part of the vcpkg cache key, such as the compiler
+    default: gcc
 
 runs:
   using: composite
@@ -23,23 +29,32 @@ runs:
       shell: bash
       run: uv tool install rust-just==1.59.0
 
-    - name: Configure vcpkg paths
+    - name: Set the vcpkg folders
+      if: inputs.cpp == 'true'
       shell: bash
       run: |
         echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> "$GITHUB_ENV"
         echo "VCPKG_DEFAULT_BINARY_CACHE=$RUNNER_TEMP/vcpkg-cache" >> "$GITHUB_ENV"
         mkdir -p "$RUNNER_TEMP/vcpkg-cache"
 
-    - name: Cache vcpkg binaries
+    - name: Cache the built C++ libraries
+      if: inputs.cpp == 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ runner.temp }}/vcpkg-cache
         key: vcpkg-${{ runner.os }}-${{ runner.arch }}-${{ inputs.cache-key }}-${{ hashFiles('cpp/vcpkg.json') }}
 
-    - name: Install vcpkg at the pinned baseline
+    - name: Install vcpkg at the pinned version
+      if: inputs.cpp == 'true'
       shell: bash
       run: tools/install-vcpkg.sh "$VCPKG_ROOT"
 
-    - name: Install dependencies
+    - name: Install the dependencies
+      if: inputs.cpp == 'true'
       shell: bash
       run: just install
+
+    - name: Install the Python tools
+      if: inputs.cpp != 'true'
+      shell: bash
+      run: cd python && uv sync --locked
