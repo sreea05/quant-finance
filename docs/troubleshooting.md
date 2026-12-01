@@ -21,7 +21,8 @@ Find the message you see below. Problems specific to the editor are in
 | `Stubs are out of date: the build regenerated them` | A binding changed and the stubs were not committed. Commit the changed files in `python/src/quant_finance/_core/`. |
 | `bound in _core.<name> but not used by <name>.py` | A binding has no Python wrapper; write one ([step 4](adding-a-feature.md#4-write-the-python-wrapper)). |
 | ruff: `` `quant_finance._core` is banned `` | Use the public wrapper in `quant_finance` instead of the bindings. |
-| `is not documented` from `just cpp-docs` | Add a Doxygen comment ([writing-docs.md](writing-docs.md#c-doxygen)). |
+| `just cpp-docs`: `error: … is not documented` (or `are not documented`) | Add the missing Doxygen comment, `@param` or `@return` ([writing-docs.md](writing-docs.md#c-doxygen)). |
+| `doxygen: command not found` (from `just cpp-docs` or `just check`) | Install Doxygen and Graphviz (`sudo apt install doxygen graphviz`). |
 
 ## Running the code
 
