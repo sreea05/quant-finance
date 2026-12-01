@@ -47,6 +47,5 @@
             "source.organizeImports.ruff": "explicit"
         }
     },
-    "ruff.path": ["${workspaceFolder}/python/.venv/bin/ruff"],
-    "ruff.configuration": "${workspaceFolder}/python/ruff.toml"
+    "ruff.path": ["${workspaceFolder}/python/.venv/bin/ruff"]
 }
