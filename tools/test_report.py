@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Turn CTest's JUnit XML (from Google Test executables) into one HTML page.
+"""Turn a JUnit XML file from CTest or pytest into one HTML page.
 
 Usage: tools/test_report.py <results.xml> <report.html> <title>
 
 The page shows a summary, then the failures, then every test grouped by
-suite. Opening a test shows its Google Test output exactly as printed.
-Used by `just cpp-test`; needs only the Python standard library.
+suite, with a tab each for unit and integration tests. Opening a test shows
+its Google Test or pytest output exactly as printed. Used by `just cpp-test`
+and `just py-test`; needs only the Python standard library.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import sys
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -27,61 +29,143 @@ class Case:
     suite: str
     name: str
     status: str  # one of STATUSES
-    label: str
+    label: str  # "unit", "integration" or ""
     seconds: float
-    output: str  # the Google Test output, exactly as printed
+    output: str  # what the test tool printed for this test, exactly
+    summary: str  # for a failure: the failed assertion, else ""
+    tool: str  # "Google Test" or "pytest"
 
     @property
     def full_name(self) -> str:
         return f"{self.suite}.{self.name}" if self.name else self.suite
 
-    def failure_summary(self) -> str:
-        """The lines between Google Test's [ RUN ] and [ FAILED ] lines.
 
-        That is where Google Test prints the failed assertions. Paths are
-        shortened to be relative to the repository.
-        """
-        lines = self.output.splitlines()
-        start = next(
-            (
-                i
-                for i, line in enumerate(lines)
-                if line.startswith("[ RUN") and line.endswith(self.full_name)
-            ),
-            None,
-        )
-        if start is None:
-            return ""
-        end = next(
-            (
-                i
-                for i in range(start + 1, len(lines))
-                if re.match(r"\[ +(OK|FAILED|SKIPPED) +\]", lines[i])
-            ),
-            len(lines),
-        )
-        return "\n".join(lines[start + 1 : end]).strip().replace(f"{REPO_ROOT}/", "")
+def _status(tc: ET.Element) -> str:
+    if tc.find("failure") is not None or tc.find("error") is not None:
+        return "failed"
+    if tc.get("status") == "fail":
+        return "failed"
+    if tc.find("skipped") is not None or tc.get("status") in ("notrun", "disabled"):
+        return "skipped"
+    return "passed"
+
+
+def _relative(text: str) -> str:
+    return text.replace(f"{REPO_ROOT}/", "")
+
+
+def _gtest_summary(full_name: str, output: str) -> str:
+    """The lines between Google Test's [ RUN ] and [ FAILED ] lines.
+
+    That is where Google Test prints the failed assertions.
+    """
+    lines = output.splitlines()
+    start = next(
+        (
+            i
+            for i, line in enumerate(lines)
+            if line.startswith("[ RUN") and line.endswith(full_name)
+        ),
+        None,
+    )
+    if start is None:
+        return ""
+    end = next(
+        (
+            i
+            for i in range(start + 1, len(lines))
+            if re.match(r"\[ +(OK|FAILED|SKIPPED) +\]", lines[i])
+        ),
+        len(lines),
+    )
+    return _relative("\n".join(lines[start + 1 : end]).strip())
+
+
+def read_ctest(tc: ET.Element) -> Case:
+    suite, _, name = tc.get("name", "").partition(".")
+    status = _status(tc)
+    label = next(
+        (p.get("value", "") for p in tc.iter("property") if p.get("name") == "cmake_labels"), ""
+    )
+    output = tc.findtext("system-out") or ""
+    summary = _gtest_summary(f"{suite}.{name}", output) if status == "failed" else ""
+    return Case(
+        suite, name, status, label, float(tc.get("time", "0")), output, summary, "Google Test"
+    )
+
+
+# pytest colours log levels with terminal escape codes. XML cannot hold the
+# escape character, so pytest writes it as the text "#x1B".
+COLOUR_CODE = re.compile(r"(?:\x1b|#x1B)\[[0-9;]*m")
+CAPTURED_HEADING = re.compile(r"^-{3,} Captured .* -{3,}$")
+
+
+def _captured(text: str) -> str:
+    """pytest's captured output, without colour codes or empty "Captured ..." sections.
+
+    pytest writes a heading for each captured stream (log, stdout, stderr), even
+    when nothing was captured.
+    """
+    blocks: list[list[str]] = []
+    for line in COLOUR_CODE.sub("", text).splitlines():
+        if CAPTURED_HEADING.match(line) or not blocks:
+            blocks.append([line])
+        else:
+            blocks[-1].append(line)
+    kept = [
+        b
+        for b in blocks
+        if any(line.strip() for line in (b[1:] if CAPTURED_HEADING.match(b[0]) else b))
+    ]
+    return "\n".join("\n".join(b).rstrip() for b in kept)
+
+
+def read_pytest(tc: ET.Element) -> Case:
+    # classname is the module path, such as tests.unit.test_logger (plus a class, if any).
+    parts = tc.get("classname", "").split(".")
+    label = parts[1] if len(parts) > 2 and parts[0] == "tests" else ""
+    suite = ".".join(parts[2:] if label else parts)
+    status = _status(tc)
+    problem = tc.find("failure")
+    if problem is None:
+        problem = tc.find("error")
+    if problem is None:
+        problem = tc.find("skipped")
+    sections = []
+    if problem is not None:
+        sections.append((problem.text or problem.get("message") or "").rstrip())
+    for stream in ("system-out", "system-err"):
+        sections.append(_captured(tc.findtext(stream) or ""))
+    summary = ""
+    if status == "failed" and problem is not None:
+        summary = _relative(problem.get("message", "").strip())
+    output = "\n\n".join(s for s in sections if s)
+    return Case(
+        suite,
+        tc.get("name", ""),
+        status,
+        label,
+        float(tc.get("time", "0")),
+        output,
+        summary,
+        "pytest",
+    )
 
 
 def read(path: str) -> tuple[list[Case], str]:
-    """Return the test cases in a CTest JUnit file, and when the run started."""
+    """Return the test cases in a CTest or pytest JUnit file, and when the run started."""
     root = ET.parse(path).getroot()
-    cases = []
-    for tc in root.iter("testcase"):
-        suite, _, name = tc.get("name", "").partition(".")
-        if tc.find("failure") is not None or tc.get("status") == "fail":
-            status = "failed"
-        elif tc.find("skipped") is not None or tc.get("status") in ("notrun", "disabled"):
-            status = "skipped"
-        else:
-            status = "passed"
-        label = next(
-            (p.get("value", "") for p in tc.iter("property") if p.get("name") == "cmake_labels"),
-            "",
-        )
-        output = tc.findtext("system-out") or ""
-        cases.append(Case(suite, name, status, label, float(tc.get("time", "0")), output))
-    return cases, root.get("timestamp", "").replace("T", " ")
+    suite = root if root.tag == "testsuite" else root.find("testsuite")
+    is_pytest = suite is not None and suite.get("name") == "pytest"
+    cases = [(read_pytest if is_pytest else read_ctest)(tc) for tc in root.iter("testcase")]
+    stamp = suite.get("timestamp", "") if suite is not None else ""
+    try:
+        when = datetime.fromisoformat(stamp)
+        # pytest records UTC; CTest records local time without a time zone.
+        stamp = (when.astimezone() if when.tzinfo else when).strftime("%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        pass
+    return cases, stamp
 
 
 def duration(seconds: float) -> str:
@@ -91,10 +175,12 @@ def duration(seconds: float) -> str:
 def render_case(case: Case, *, show_full_name: bool, open_: bool) -> str:
     e = html.escape
     parts = []
-    if case.status == "failed" and (summary := case.failure_summary()):
-        parts.append(f'<div class="label">Failure</div><pre class="failure">{e(summary)}</pre>')
+    if case.summary:
+        parts.append(
+            f'<div class="label">Failure</div><pre class="failure">{e(case.summary)}</pre>'
+        )
     parts.append(
-        f'<div class="label">Google Test output</div><pre>{e(case.output.rstrip())}</pre>'
+        f'<div class="label">{e(case.tool)} output</div><pre>{e(case.output.rstrip())}</pre>'
         if case.output.strip()
         else '<p class="muted">No output.</p>'
     )

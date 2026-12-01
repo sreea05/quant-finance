@@ -57,10 +57,25 @@ cpp-test-coverage: (cpp-build "debug")
         --print-summary --html-details coverage/html/index.html --txt \
         --fail-under-line 100 --fail-under-branch 100 --fail-under-decision 100
 
-# Build (release), then run the Python tests (kind: unit, integration or both)
+# Writes the results to python/test-results/<all|unit|integration>.xml and
+# .html; the HTML is written even when tests fail.
+[doc("Build (release), then run the Python tests (kind: unit, integration or both)")]
 [group("build and test")]
 py-test kind="": cpp-build
-    cd {{py_dir}} && uv run pytest {{ if kind == "" { "tests/unit/ tests/integration/" } else { "tests/" + kind + "/" } }} -v
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd {{py_dir}}
+    results=test-results/{{ if kind == "" { "all" } else { kind } }}
+    rm -f "$results.xml" "$results.html"
+    status=0
+    uv run pytest {{ if kind == "" { "tests/unit/ tests/integration/" } else { "tests/" + kind + "/" } }} -v \
+        -o junit_logging=all --junitxml="$results.xml" || status=$?
+    if [[ -f "$results.xml" ]]; then
+        "{{venv_bin}}/python" "{{justfile_directory()}}/tools/test_report.py" "$results.xml" "$results.html" \
+            "Python tests · {{ if kind == "" { "all" } else { kind } }}"
+        echo "Test report: {{py_dir}}/$results.html"
+    fi
+    exit "$status"
 
 # Run Python tests with coverage (output: python/coverage/html/)
 [group("build and test")]
