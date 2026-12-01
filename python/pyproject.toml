@@ -1,10 +1,11 @@
+# The Python package: name, version, licence and what it needs to run.
 [project]
 name = "quant_finance"
 dynamic = ["version"]
 description = "A quantitative finance library written in C++, usable from Python"
 readme = "../README.md"
 license = "MIT"
-# python/LICENSE links to ../LICENSE (a project's files must be inside its folder).
+# python/LICENSE links to ../LICENSE: listed files must be inside python/.
 license-files = ["LICENSE"]
 authors = [
     { name = "sreea05", email = "258596614+sreea05@users.noreply.github.com" }
@@ -14,6 +15,8 @@ dependencies = [
     "numpy>=2.4.4",
 ]
 
+# Development tools, installed into python/.venv by `just install`. Exact
+# versions, so everyone runs the same tools.
 [dependency-groups]
 dev = [
     "clang-format==22.1.1",
@@ -34,19 +37,19 @@ dev = [
 ]
 
 [tool.uv]
-# Do not install the project itself into the venv. An editable scikit-build-core
-# install compiles its own _core into site-packages at `uv sync` time and shadows
-# the extension that `just cpp-build` copies into src/, so tests would silently
-# run against a stale build. Development imports resolve via src/ instead.
+# Don't install quant_finance into python/.venv: an installed copy would hide
+# the extension that each C++ build copies into src/. Code imports it from src/.
 package = false
 
+# pytest runs tests/ and imports quant_finance from src/.
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
 
+# How the wheel is built: scikit-build-core runs CMake on cpp/.
 [tool.scikit-build]
-# Use the defaults of the scikit-build-core version in [build-system], not of
-# whichever newer version is installed.
+# Use the behaviour of the scikit-build-core version in [build-system], even
+# when a newer one is installed.
 minimum-version = "build-system.requires"
 cmake.build-type = "Release"
 cmake.source-dir = "../cpp"
@@ -54,9 +57,8 @@ cmake.define.BUILD_TESTING = "OFF"
 # Only the extension goes into the wheel, not the C++ headers/static library.
 install.components = ["python"]
 build-dir = "build/release"
-# Package contents come from the CMake "python" install component (see
-# cpp/bindings/CMakeLists.txt), never from a blind copy of src/, which may hold
-# dev-build extensions for other configurations or Python versions.
+# The wheel's files come only from that CMake component, not from src/, which
+# may hold extensions from development builds.
 wheel.packages = []
 
 # The version is defined once, in project(VERSION ...) in cpp/CMakeLists.txt.
@@ -66,35 +68,30 @@ field = "version"
 input = "../cpp/CMakeLists.txt"
 regex = 'project\(quant_finance\s+VERSION\s+(?P<value>[0-9]+\.[0-9]+\.[0-9]+)'
 
-# For tools that build the package in their own environment (such as
-# pip install python/). just py-package does not: it builds with python/.venv,
-# whose versions uv.lock pins.
+# What a build tool must install to build the wheel itself (e.g. for
+# pip install python/). `just py-package` uses python/.venv instead.
 [build-system]
 requires = ["scikit-build-core>=1.1", "pybind11>=3"]
 build-backend = "scikit_build_core.build"
 
-# ── Wheels (cibuildwheel) ────────────────────────────────────────────────────
-# Portable (manylinux) wheels. Nothing runs this; to build them (needs Docker),
-# from the repository root: uvx cibuildwheel python
-# (last used with cibuildwheel 4.3.5; see the comment above py-package in the
-# justfile).
+# Portable (manylinux) wheels, built with cibuildwheel. Nothing runs it; how to
+# run it is in the comment above py-package in the justfile.
 [tool.cibuildwheel]
 build = ["cp312-*", "cp313-*", "cp314-*"]
-# Linux only (manylinux x86_64 and aarch64); musllinux and 32-bit are not supported.
+# Linux only: manylinux x86_64 and aarch64, not musllinux or 32-bit.
 skip = ["*-musllinux_*", "*_i686"]
 build-frontend = "build[uv]"
-# Separate CMake build tree per wheel, never the dev wheel cache in build/release.
+# A separate CMake build folder per wheel, not the one `just py-package` uses.
 config-settings = { "build-dir" = "build/cibw/{wheel_tag}" }
 test-requires = ["pytest"]
-# Tests run against the installed wheel from a temporary directory, so
-# python/src (and its dev-build extension) is never on sys.path.
+# Tests run against the installed wheel, from a temporary folder, so they
+# never import from src/.
 test-sources = ["python/tests"]
 test-command = "pytest python/tests"
 
 [tool.cibuildwheel.linux]
 manylinux-x86_64-image = "manylinux_2_28"
 manylinux-aarch64-image = "manylinux_2_28"
-# vcpkg runs inside the build container; dependencies are built once per
-# container and reused across Python versions via vcpkg's binary cache.
+# Install vcpkg inside the build container, once for all Python versions.
 before-all = "dnf install -y git zip unzip tar && bash {project}/tools/install-vcpkg.sh /opt/vcpkg"
 environment = { VCPKG_ROOT = "/opt/vcpkg" }
