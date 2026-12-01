@@ -33,6 +33,4 @@ will contain.
 - Local package builds: `just cpp-package` (a zip with the library's Release
   and Debug builds, for another CMake project, which provides Eigen, spdlog
   and fmt at the exact versions the library's CMake config requires),
-  `just py-build-pkg` and
-  `just py-build-wheels` (manylinux wheels for x86_64 and aarch64,
-  CPython 3.12–3.14).
+  and `just py-build-pkg` (a wheel for this machine's Python).

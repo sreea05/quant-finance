@@ -59,7 +59,6 @@ Dependabot cannot update these. Bump them by hand.
 | What | Where |
 |------|-------|
 | just | `rust-just==…` in `.github/actions/setup/action.yml` and `.github/workflows/docs.yml` |
-| cibuildwheel (local) | `uvx cibuildwheel@…` in `justfile`: keep it equal to the version in `wheels.yml` |
 
 ## Python versions
 
