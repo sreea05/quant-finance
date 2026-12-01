@@ -19,6 +19,10 @@ just py-package
 pip install python/dist/quant_finance-*.whl
 ```
 
+The wheel is built with the development environment (`python/.venv`), so
+pybind11, CMake and the other build tools are the versions `uv.lock` pins,
+the same ones the tests and type stubs use.
+
 Functions take C-contiguous `float64` numpy arrays (numpy's default) and
 reject anything else, because matrices pass between Python and C++ without
 being copied.
