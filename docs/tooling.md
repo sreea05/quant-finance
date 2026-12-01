@@ -99,7 +99,7 @@ commit. To fix a single failure, run its own command.
 | Python lint | `just py-lint-check` (fix: `just py-lint-fix`) | ✓ |
 | Python types | `just py-type-check` | |
 | C++ static analysis | `just cpp-tidy` | |
-| Type stubs up to date | `just py-stubs-check` (fix: `just py-stubs`) | |
+| Type stubs up to date | `just py-stubs-check` (fix: build, then commit the stubs) | |
 | C++ tests | `just cpp-test` | |
 | Python tests | `just py-test` | |
 | C++ coverage 100% | `just cpp-test-coverage` | |
@@ -149,7 +149,7 @@ C++ builds use the CMake presets in `cpp/CMakePresets.json`. Each writes to
 | **clang-format**, **ruff** | Formatting (C++, Python) | `cpp/.clang-format`, `python/ruff.toml` |
 | **clang-tidy**, **ruff**, **mypy** | Static analysis (C++, Python lint, Python types) | `cpp/.clang-tidy`, `python/ruff.toml`, `python/mypy.ini` |
 | **Sanitizers** (ASan, UBSan, TSan) | Find memory errors, undefined behaviour and data races in C++ | `cpp/CMakePresets.json` |
-| **pybind11-stubgen** | Generates Python type hints (`.pyi`) for the C++ module | `justfile` |
+| **pybind11-stubgen** | Generates Python type hints (`.pyi`) for the C++ module, on every C++ build | `cpp/bindings/CMakeLists.txt` |
 | **Doxygen**, **Sphinx** | API documentation (C++, Python) | `cpp/docs/Doxyfile`, `python/docs/` |
 | **pre-commit** | Checks formatting and lint on every `git commit` | `.pre-commit-config.yaml` |
 | **cibuildwheel** | Builds portable Linux wheels (manylinux) | `python/pyproject.toml` |

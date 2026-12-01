@@ -5,7 +5,6 @@ py_dir    := "python"
 venv_bin  := justfile_directory() / py_dir / ".venv" / "bin"
 cmake_exe := venv_bin / "cmake"
 ctest_exe := venv_bin / "ctest"
-stub_cmd  := "uv run pybind11-stubgen quant_finance._core --exit-code"
 
 # List available recipes
 default:
@@ -132,24 +131,20 @@ py-lint-check:
 py-type-check:
     cd {{py_dir}} && uv run mypy src/ tests/ ../tools/
 
-# Regenerate the _core type stubs (src/quant_finance/_core/*.pyi)
-[group("checks")]
-py-stubs: cpp-build
-    cd {{py_dir}} && rm -rf src/quant_finance/_core && PYTHONPATH=src {{stub_cmd}} -o src
-    cd {{py_dir}} && uv run ruff format src/quant_finance/_core
-
-# Check the committed _core type stubs match the compiled extension
+# Every C++ build regenerates the stubs (see cpp/bindings/CMakeLists.txt), so
+# they are stale exactly when the build leaves them different from git.
+[doc("Check the committed _core type stubs match the compiled extension")]
 [group("checks")]
 py-stubs-check: cpp-build
     #!/usr/bin/env bash
     set -euo pipefail
-    cd {{py_dir}}
-    tmp=$(mktemp -d)
-    trap 'rm -rf "$tmp"' EXIT
-    PYTHONPATH=src {{stub_cmd}} -o "$tmp"
-    uv run ruff format --quiet "$tmp/quant_finance/_core"
-    diff -ru src/quant_finance/_core "$tmp/quant_finance/_core" \
-        || { echo "Stubs are out of date: run 'just py-stubs'"; exit 1; }
+    changes=$(git status --porcelain -- {{py_dir}}/src/quant_finance/_core)
+    if [[ -n "$changes" ]]; then
+        echo "$changes"
+        git diff -- {{py_dir}}/src/quant_finance/_core
+        echo "Stubs are out of date: the build regenerated them; commit the changes above"
+        exit 1
+    fi
 
 # Generate C++ API documentation (output: cpp/docs/build/)
 [group("docs")]
