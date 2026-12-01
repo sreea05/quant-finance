@@ -1,4 +1,4 @@
-"""Unit tests for the quant_finance package."""
+"""Unit tests for quant_finance.example."""
 
 import numpy as np
 import pytest

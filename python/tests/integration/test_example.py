@@ -1,3 +1,5 @@
+"""Integration tests for quant_finance.example."""
+
 import numpy as np
 
 import quant_finance.example
