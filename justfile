@@ -24,12 +24,25 @@ cpp-build preset="release":
     cd {{cpp_dir}} && "{{cmake_exe}}" --preset {{preset}}
     cd {{cpp_dir}} && "{{cmake_exe}}" --build --preset {{preset}}
 
-# Build, then run the C++ tests (preset: release, debug, asan or tsan; kind: unit, integration or both)
+# Writes the results to cpp/build/<preset>/test-results/<all|unit|integration>
+# .xml and .html; the HTML is written even when tests fail.
+[doc("Build, then run the C++ tests (preset: release, debug, asan or tsan; kind: unit, integration or both)")]
 [group("build and test")]
 cpp-test preset="release" kind="": (cpp-build preset)
-    cd {{cpp_dir}} && "{{ctest_exe}}" --preset {{preset}} \
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd {{cpp_dir}}
+    results=build/{{preset}}/test-results/{{ if kind == "" { "all" } else { kind } }}
+    rm -f "$results.xml" "$results.html"
+    status=0
+    "{{ctest_exe}}" --preset {{preset}} \
         {{ if kind == "" { "" } else { "-L '^" + kind + "$'" } }} \
-        --output-junit test-results/{{ if kind == "" { "all" } else { kind } }}.xml
+        --output-junit "$PWD/$results.xml" || status=$?
+    if [[ -f "$results.xml" ]]; then
+        "{{venv_bin}}/junit2html" "$results.xml" "$results.html"
+        echo "Test report: {{cpp_dir}}/$results.html"
+    fi
+    exit "$status"
 
 # Run C++ tests with coverage report (output: cpp/coverage/html/)
 [group("build and test")]
