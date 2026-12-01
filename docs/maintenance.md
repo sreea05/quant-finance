@@ -26,7 +26,8 @@ Dependabot opens weekly PRs for GitHub Actions and Python packages.
    [CI fails without a code change](troubleshooting.md#ci-fails-without-a-code-change)):
    - **clang-format** update: run `just cpp-format` and commit.
    - **clang-tidy, ruff or mypy** update: fix the new findings.
-   - **pybind11 or pybind11-stubgen** update: run `just py-stubs` and commit.
+   - **pybind11 or pybind11-stubgen** update: run `just cpp-build` and commit
+     the regenerated stubs.
 3. Keep `clang-format` and `clang-tidy` on the same major version (both are in
    `python/pyproject.toml`). If Dependabot bumps only one of them to a new major,
    bump the other in the same PR.
@@ -90,7 +91,8 @@ lint job. If you drop it, pick a new one and change it everywhere at once:
 
 1. Set the new version in `project(quant_finance VERSION x.y.z)` in
    `cpp/CMakeLists.txt`.
-2. Run `just py-stubs`, because the stubs contain the version.
+2. Run `just cpp-build` and commit the regenerated stubs, because they
+   contain the version.
 3. In `CHANGELOG.md`, rename `Unreleased` to `x.y.z - <date>` and start a new
    `Unreleased` section. For the first release, also delete the
    "Nothing has been released yet" note.
