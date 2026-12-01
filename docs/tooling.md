@@ -34,7 +34,8 @@ would pass `py-test` to `cpp-test` as its preset.
 `just cpp-test` also writes its results to
 `cpp/build/<preset>/test-results/<all|unit|integration>.html` (and `.xml`),
 even when tests fail. Open the HTML in a browser for each test's result and
-output. CI uploads the same files with each test job.
+output, with a tab each for unit and integration tests. CI uploads the same
+files with each test job.
 
 ## Dependencies
 

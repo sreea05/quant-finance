@@ -110,6 +110,44 @@ def render_case(case: Case, *, show_full_name: bool, open_: bool) -> str:
 
 
 def render(cases: list[Case], timestamp: str, title: str) -> str:
+    """The whole page: one tab per label (unit, integration, ...) after "All"."""
+    e = html.escape
+    order = {"unit": 0, "integration": 1}
+    labels = sorted({c.label for c in cases if c.label}, key=lambda x: (order.get(x, 2), x))
+    tabs = [("all", "All", cases)] + [
+        (label, label.capitalize(), [c for c in cases if c.label == label]) for label in labels
+    ]
+    if len(labels) < 2:
+        body = render_panel(cases)
+    else:
+        buttons = "".join(
+            f'<button class="tab{" has-failures" if any(c.status == "failed" for c in group) else ""}"'
+            f' type="button" role="tab" data-tab="{e(key)}"'
+            f' aria-selected="{"true" if i == 0 else "false"}">'
+            f'{e(name)} <span class="count">{len(group)}</span></button>'
+            for i, (key, name, group) in enumerate(tabs)
+        )
+        panels = "".join(
+            f'<div class="panel" role="tabpanel" data-panel="{e(key)}"{"" if i == 0 else " hidden"}>'
+            f"{render_panel(group)}</div>"
+            for i, (key, _, group) in enumerate(tabs)
+        )
+        body = f'<nav class="tabs" role="tablist">{buttons}</nav>{panels}'
+
+    return (
+        '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        f"<title>{e(title)}</title><style>{CSS}</style>"
+        f"<script>{THEME_INIT_JS}</script></head><body><main>"
+        f'<header><div><h1>{e(title)}</h1><div class="muted">Run {e(timestamp)}</div></div>'
+        '<button class="theme" id="theme" type="button"></button></header>'
+        f"{body}</main>"
+        f"<script>{THEME_TOGGLE_JS}{TABS_JS}</script></body></html>\n"
+    )
+
+
+def render_panel(cases: list[Case]) -> str:
+    """Summary, failures and every test, for one set of test cases."""
     e = html.escape
     counts = {s: sum(c.status == s for c in cases) for s in STATUSES}
     failed = [c for c in cases if c.status == "failed"]
@@ -145,17 +183,17 @@ def render(cases: list[Case], timestamp: str, title: str) -> str:
         + f'<div class="stat"><b>{duration(sum(c.seconds for c in cases))}</b><span>total time</span></div>'
     )
 
-    return (
-        '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        f"<title>{e(title)}</title><style>{CSS}</style>"
-        f"<script>{THEME_INIT_JS}</script></head><body><main>"
-        f'<header><div><h1>{e(title)}</h1><div class="muted">Run {e(timestamp)}</div></div>'
-        '<button class="theme" id="theme" type="button"></button></header>'
-        f'{banner}<div class="stats">{stats}</div>{failures}'
-        f"<h2>All tests</h2>{all_tests}</main>"
-        f"<script>{THEME_TOGGLE_JS}</script></body></html>\n"
-    )
+    return f'{banner}<div class="stats">{stats}</div>{failures}<h2>Tests</h2>{all_tests}'
+
+
+TABS_JS = """
+document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach((t) =>
+    t.setAttribute("aria-selected", String(t === tab)));
+  document.querySelectorAll(".panel").forEach((p) => {
+    p.hidden = p.dataset.panel !== tab.dataset.tab; });
+}));
+"""
 
 
 # The chosen theme is kept in the browser (localStorage) and applied before the
@@ -202,6 +240,16 @@ header { display:flex; align-items:flex-start; justify-content:space-between; ga
   border:1px solid var(--line); border-radius:8px; padding:6px 12px; cursor:pointer;
   white-space:nowrap }
 .theme:hover { border-color:var(--muted) }
+.tabs { display:flex; gap:4px; margin:20px 0 0; border-bottom:1px solid var(--line) }
+.tab { font:inherit; font-size:14px; font-weight:600; color:var(--muted); background:none;
+  border:0; border-bottom:2px solid transparent; margin-bottom:-1px; padding:8px 14px;
+  cursor:pointer }
+.tab:hover { color:var(--text) }
+.tab[aria-selected="true"] { color:var(--text); border-bottom-color:var(--text) }
+.tab .count { font-size:12px; font-weight:600; color:var(--muted); background:var(--card);
+  border:1px solid var(--line); border-radius:999px; padding:0 7px; margin-left:4px }
+.tab.has-failures .count { color:var(--failed); background:var(--failed-bg);
+  border-color:var(--failed) }
 body { margin:0; background:var(--bg); color:var(--text);
   font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif }
 main { max-width:960px; margin:0 auto; padding:32px 20px 64px }
