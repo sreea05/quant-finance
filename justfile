@@ -85,7 +85,7 @@ py-test-coverage: cpp-build
 # tests use the release extension.
 [doc("Run every check CI runs; do this before opening a pull request")]
 [group("checks")]
-check: cpp-format-check py-format-check py-lint-check py-type-check cpp-test-coverage cpp-test cpp-tidy py-stubs-check py-test py-test-coverage cpp-test-install (cpp-test "asan") (cpp-test "tsan") cpp-docs py-docs
+check: cpp-format-check py-format-check py-lint-check py-type-check cpp-test-coverage cpp-test cpp-tidy py-stubs-check py-test py-test-coverage cpp-package (cpp-test "asan") (cpp-test "tsan") cpp-docs py-docs
 
 # Format C++ code (clang-format)
 [group("checks")]
@@ -156,27 +156,34 @@ cpp-docs:
 py-docs:
     cd {{py_dir}} && uv run sphinx-build -W --keep-going -b html docs docs/build
 
-# Build the C++ package (headers, static library, CMake config) into cpp/dist/ (local testing only)
+# CPack builds the zip (see cpp/cmake/Packaging.cmake). Then it is checked by
+# building cpp/test_package against nothing but the unzipped files.
+[doc("Build a C++ package zip for use in another CMake project (cpp/dist/), and check it works")]
 [group("packages")]
-cpp-build-pkg: cpp-build
-    rm -rf {{cpp_dir}}/dist
-    "{{cmake_exe}}" --install {{cpp_dir}}/build/release --component dev --prefix {{cpp_dir}}/dist
-
-# Install the C++ library to a temp prefix and build cpp/test_package against it
-[group("packages")]
-cpp-test-install: cpp-build
+cpp-package: cpp-build
     #!/usr/bin/env bash
     set -euo pipefail
     cd {{cpp_dir}}
-    triplet=$(sed -n 's/^VCPKG_TARGET_TRIPLET:STRING=//p' build/release/CMakeCache.txt)
+    rm -rf dist
+    "{{venv_bin}}/cpack" --config build/release/CPackConfig.cmake
+    zip=$(ls dist/*.zip)
+    name=$(basename "$zip" .zip)
+
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
-    "{{cmake_exe}}" --install build/release --component dev --prefix "$tmp/prefix"
+    "{{cmake_exe}}" -E chdir "$tmp" "{{cmake_exe}}" -E tar xf "$PWD/$zip"
     "{{cmake_exe}}" -S test_package -B "$tmp/build" -G Ninja \
         -DCMAKE_MAKE_PROGRAM="{{venv_bin}}/ninja" \
-        -DCMAKE_PREFIX_PATH="$tmp/prefix;$PWD/vcpkg_installed/${triplet:?no VCPKG_TARGET_TRIPLET in build/release/CMakeCache.txt}"
-    "{{cmake_exe}}" --build "$tmp/build"
+        -DCMAKE_PREFIX_PATH="$tmp/$name" \
+        -DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF >/dev/null
+    for pkg in quant_finance Eigen3 spdlog fmt; do
+        dir=$(sed -n "s/^${pkg}_DIR:PATH=//p" "$tmp/build/CMakeCache.txt")
+        [[ "$dir" == "$tmp/$name/"* ]] \
+            || { echo "error: $pkg was found outside the zip: ${dir:-not found}"; exit 1; }
+    done
+    "{{cmake_exe}}" --build "$tmp/build" >/dev/null
     "$tmp/build/test_package"
+    echo "C++ package: {{cpp_dir}}/$zip ($(du -h "$zip" | cut -f1))"
 
 # Build a Python wheel for this machine into python/dist/ (local testing only)
 [group("packages")]

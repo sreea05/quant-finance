@@ -65,8 +65,8 @@ jobs:
       - name: Python tests with coverage (enforces 100%)
         if: env.COVERAGE == 'true'
         run: just py-test-coverage
-      - name: Installed CMake package works
-        run: just cpp-test-install
+      - name: C++ package zip works in another project
+        run: just cpp-package
 
       - name: Upload test results
         if: always()

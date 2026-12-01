@@ -76,7 +76,8 @@ Only add versions that are at least two weeks old.
    `cpp/cmake/quant_financeConfig.cmake.in`, even for a `PRIVATE` library:
    `quant_finance` is a static library, so projects that use it link its
    dependencies too.
-5. Run `just cpp-test-install` to check that the installed package still works.
+5. Run `just cpp-package` to check that the C++ package zip still works; it
+   bundles the new library automatically.
 
 **A Python package** (from `python/`; commit both files it changes,
 `pyproject.toml` and `uv.lock`):
@@ -105,7 +106,7 @@ commit. To fix a single failure, run its own command.
 | C++ coverage 100% | `just cpp-test-coverage` | |
 | Python coverage 100% | `just py-test-coverage` | |
 | Sanitizers | `just cpp-test asan`, `just cpp-test tsan` | |
-| C++ package installs and links | `just cpp-test-install` | |
+| C++ package zip works in another project | `just cpp-package` | |
 | Docs build without warnings | `just cpp-docs`, `just py-docs` | |
 
 Compiler warnings are also errors in every `just` build and in `ci.yml`. Wheel
@@ -139,6 +140,7 @@ C++ builds use the CMake presets in `cpp/CMakePresets.json`. Each writes to
 | Tool | What it does here | Configured in |
 |------|-------------------|---------------|
 | **CMake** + Ninja | Builds the C++ library, tests and Python extension | `cpp/CMakeLists.txt`, `cpp/CMakePresets.json` |
+| **CPack** | Builds the C++ package zip, with the libraries it needs from vcpkg | `cpp/cmake/Packaging.cmake`, `cpp/cmake/PackageDependencies.cmake` |
 | **vcpkg** | Downloads and builds the C++ libraries (Eigen, spdlog, gtest) | `cpp/vcpkg.json` |
 | **uv** | Creates `python/.venv` with Python and every dev tool | `python/pyproject.toml`, `python/uv.lock` |
 | **pybind11** | Turns the C++ library into the Python module `quant_finance._core` | `cpp/bindings/` |
