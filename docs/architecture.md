@@ -161,5 +161,5 @@ read-only, and keeps the object alive while the array exists:
 .def("weights", &portfolio::weights, py::return_value_policy::reference_internal)
 ```
 
-`python/tests/unit/test_quant_finance.py` tests both directions for
+`python/tests/unit/test_example.py` tests both directions for
 `scale_matrix`; copy its zero-copy tests for new functions.
