@@ -31,8 +31,8 @@ The build and test recipes take optional arguments:
 Run commands that take arguments one per `just` call: `just cpp-test py-test`
 would pass `py-test` to `cpp-test` as its preset.
 
-`just cpp-test` and `just py-test` also write their results to an HTML page
-(and `.xml`), even when tests fail:
+The test recipes (`cpp-test`, `py-test` and the two coverage recipes) also
+write their results to an HTML page (and `.xml`), even when tests fail:
 
 - `cpp/build/<preset>/test-results/<all|unit|integration>.html`
 - `python/test-results/<all|unit|integration>.html`
