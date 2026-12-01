@@ -34,6 +34,8 @@ cpp-test preset="release" kind="": (cpp-build preset)
     set -euo pipefail
     # The HTML report is written even when tests fail.
     cd {{ cpp_dir }}
+    # Start the coverage counts (debug build only) from zero.
+    find build/{{ preset }} -name '*.gcda' -delete
     results=build/{{ preset }}/test-results/{{ if kind == "" { "all" } else { kind } }}
     rm -f "$results.xml" "$results.html"
     status=0
@@ -47,15 +49,13 @@ cpp-test preset="release" kind="": (cpp-build preset)
     fi
     exit "$status"
 
-# Run the C++ tests with a coverage report (coverage must be 100%)
+# Run the C++ tests (debug) with a coverage report (coverage must be 100%)
 [group("build and test")]
-cpp-test-coverage: (cpp-build "debug")
+cpp-test-coverage: (cpp-test "debug")
     #!/usr/bin/env bash
     set -euo pipefail
     # The report is written even when coverage is below 100%.
     cd {{ cpp_dir }}
-    find build/debug -name '*.gcda' -delete
-    "{{ ctest_exe }}" --preset debug --output-junit test-results/all.xml
     rm -rf coverage/html && mkdir -p coverage/html
     status=0
     "{{ venv_bin }}/gcovr" --config gcovr/gcovr.cfg --root . --filter 'lib/src/' --filter 'lib/inc/' \
@@ -68,35 +68,31 @@ cpp-test-coverage: (cpp-build "debug")
 
 # Build (release) and run the Python tests (kind: unit or integration)
 [group("build and test")]
-py-test kind="": (cpp-build "release")
+py-test kind="": (cpp-build "release") (_pytest kind "false")
+
+# Build (release) and run the Python tests with a coverage report (coverage must be 100%)
+[group("build and test")]
+py-test-coverage: (cpp-build "release") (_pytest "" "true")
+
+# Run pytest (kind: unit, integration or both; coverage: true or false). The
+# HTML test report, and the coverage report, are written even when tests fail.
+_pytest kind coverage:
     #!/usr/bin/env bash
     set -euo pipefail
-    # The HTML report is written even when tests fail.
     cd {{ py_dir }}
     results=test-results/{{ if kind == "" { "all" } else { kind } }}
     rm -f "$results.xml" "$results.html"
+    {{ if coverage == "true" { "rm -rf coverage/html" } else { "" } }}
     status=0
     uv run pytest {{ if kind == "" { "tests/unit/ tests/integration/" } else { "tests/" + kind + "/" } }} -v \
+        {{ if coverage == "true" { "--cov=quant_finance --cov-branch --cov-report=term-missing --cov-report=html:coverage/html --cov-fail-under=100" } else { "" } }} \
         -o junit_logging=all --junitxml="$results.xml" || status=$?
     if [[ -f "$results.xml" ]]; then
         "{{ venv_bin }}/python" "{{ justfile_directory() }}/tools/test_report.py" "$results.xml" "$results.html" \
             "Python tests · {{ if kind == "" { "all" } else { kind } }}"
         echo "Test report: {{ py_dir }}/$results.html"
     fi
-    exit "$status"
-
-# Run the Python tests with a coverage report (coverage must be 100%)
-[group("build and test")]
-py-test-coverage: (cpp-build "release")
-    #!/usr/bin/env bash
-    set -euo pipefail
-    # The report is written even when coverage is below 100%.
-    cd {{ py_dir }}
-    rm -rf coverage/html
-    status=0
-    uv run pytest tests/unit/ tests/integration/ -v --cov=quant_finance --cov-branch \
-        --cov-report=term-missing --cov-report=html:coverage/html --cov-fail-under=100 || status=$?
-    if [[ -f coverage/html/index.html ]]; then
+    if [[ {{ coverage }} == true && -f coverage/html/index.html ]]; then
         echo "Coverage report: {{ py_dir }}/coverage/html/index.html"
     fi
     exit "$status"
