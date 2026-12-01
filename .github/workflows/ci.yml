@@ -169,3 +169,18 @@ jobs:
       - name: Build the Python API docs (Sphinx)
         run: just py-docs
 
+  # The one check the ruleset for main requires, so jobs can be added or
+  # renamed without changing the ruleset.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [lint, cpp, python, coverage, sanitizers, docs]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every job succeeded
+        if: >-
+          contains(needs.*.result, 'failure') ||
+          contains(needs.*.result, 'cancelled') ||
+          contains(needs.*.result, 'skipped')
+        run: exit 1

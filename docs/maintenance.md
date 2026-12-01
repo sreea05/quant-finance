@@ -101,6 +101,6 @@ the new one out, so each supported version is tested once.
   It makes `main` accept changes only through pull requests, merged by squash
   or rebase, with no direct, force or deleting pushes and no bypass. After
   changing the file, delete the old ruleset on GitHub and import it again.
-  It does not yet require CI to pass, so a pull request with failing checks
-  can still be merged.
+  It also requires the **CI passed** check, so a pull request can only be
+  merged once CI succeeds.
 - **GitHub → Settings → Security:** enable private vulnerability reporting.
