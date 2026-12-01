@@ -58,7 +58,7 @@ Dependabot cannot update these. Bump them by hand.
 
 | What | Where |
 |------|-------|
-| just | `rust-just==…` in `.github/actions/setup/action.yml` and `.github/workflows/docs.yml` |
+| just | `rust-just==…` in `.github/actions/setup/action.yml` |
 
 ## Python versions
 
@@ -66,7 +66,7 @@ Dependabot cannot update these. Bump them by hand.
 
 - `"cp3N-*"` in `[tool.cibuildwheel] build`, in `python/pyproject.toml` (used
   only for portable wheels built by hand)
-- `"3.N"` in `matrix.python`, in `.github/workflows/ci.yml`
+- `"3.N"` in `matrix.python` of the `python` job, in `.github/workflows/ci.yml`
 
 **To drop 3.M**, remove it from those two places, then raise the minimum in:
 
@@ -76,13 +76,10 @@ Dependabot cannot update these. Bump them by hand.
 
 Then run `cd python && uv lock`.
 
-**The default Python** (3.13 now) is used for development, coverage and the
-lint job. If you drop it, pick a new one and change it everywhere at once:
-
-- `python/.python-version`
-- `default:` of `python-version`, in `.github/actions/setup/action.yml`
-- `matrix.python == '…'` in `COVERAGE`, in `.github/workflows/ci.yml`. If this
-  matches no matrix entry, coverage silently stops running.
+**The default Python** (3.13 now) is set only in `python/.python-version`.
+Development and every CI job except `python` use it. To change it, edit that
+file, then put the old default in `matrix.python` of the `python` job and take
+the new one out, so each supported version is tested once.
 
 **Either way**, update the versions listed in `docs/packages.md` and
 `docs/tooling.md` (CI), and add a line to `CHANGELOG.md`.

@@ -117,13 +117,20 @@ compiler cannot break a package build.
 
 ## CI
 
-GitHub Actions runs two workflows on every pull request and push to `main`.
-Nothing is published; the test jobs only attach their test reports to the run.
+GitHub Actions runs one workflow, `.github/workflows/ci.yml`, on every pull
+request and push to `main`. Its jobs run in parallel:
 
-| Workflow | Does |
-|----------|------|
-| `ci.yml` | Formatting, lint, types, clang-tidy and stubs once; tests and the package check with GCC and Clang on Python 3.12, 3.13 and 3.14; coverage once (GCC, Python 3.13); both sanitizers |
-| `docs.yml` | Builds the C++ and Python docs (warnings fail the build) |
+| Job | Does |
+|-----|------|
+| Lint and static analysis | Formatting, lint, types, clang-tidy, type stubs, the uv lockfile |
+| C++ (gcc), C++ (clang) | The C++ tests, the Python tests (Python 3.13) and the C++ package check, with each compiler |
+| Python 3.12, Python 3.14 | The Python tests on the other supported versions |
+| Coverage | C++ and Python coverage, both 100% |
+| Sanitizer (asan), Sanitizer (tsan) | The C++ tests under each sanitizer |
+| Docs | The C++ and Python API docs (warnings fail the build) |
+
+Nothing is published; the test jobs only attach their test reports to the run.
+All jobs share the setup in `.github/actions/setup/action.yml`.
 
 ## Build configurations
 

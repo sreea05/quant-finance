@@ -36,7 +36,7 @@ Find the message you see below. Problems specific to the editor are in
 
 | You see | Fix |
 |---------|-----|
-| New compiler warnings | A runner image brought a newer compiler. Fix the warnings. |
+| New compiler warnings | An update to the runner image (`ubuntu-24.04`) brought a newer compiler. Fix the warnings. |
 | `py-stubs-check` fails | A tool update changed the stubs. Run `just cpp-build` and commit the stubs. |
 | vcpkg download errors | Re-run the job. If it keeps failing, delete the cache under **Actions → Caches**. |
 
