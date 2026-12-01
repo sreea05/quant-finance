@@ -23,6 +23,7 @@ Once:
    | CMake Tools (`ms-vscode.cmake-tools`) | Configuring and building with the CMake presets |
    | C++ TestMate (`matepek.vscode-catch2-test-adapter`) | C++ tests in the Testing panel |
    | Python (`ms-python.python`) | Python IntelliSense, pytest and debugging |
+   | Mypy Type Checker (`ms-python.mypy-type-checker`) | Python type errors in the editor |
    | Ruff (`charliermarsh.ruff`) | Python formatting and lint |
 
 5. Pick a CMake preset (`debug` or `release`) in the status bar, then run
@@ -56,6 +57,7 @@ and log out and back in.
 | Formatting on save | C++ uses `python/.venv/bin/clang-format` with `cpp/.clang-format`; Python uses the venv's ruff with `python/ruff.toml`. Saved files therefore pass the pre-commit and CI format checks. |
 | Organise imports on save | Python imports are sorted when you save explicitly (Ctrl+S), not on auto-save. |
 | CMake Tools | Uses `cpp/` as the source folder, the venv's CMake and the presets in `cpp/CMakePresets.json`. Does not configure when the folder opens (see [Setup](#setup)). Builds go to the same `cpp/build/<preset>/` folders as the `just` recipes, so either can be used. |
+| Python type errors | The venv's mypy with `python/mypy.ini`, on each file you open or save: the same errors as `just py-type-check`. VS Code's own Python checker (Pylance) does not report type errors. |
 | Python interpreter | `python/.venv/bin/python`. |
 | pytest | Enabled, run from `python/`. |
 | CTest in the Testing panel | Turned off, so C++ tests are listed once (by TestMate) rather than twice. |
