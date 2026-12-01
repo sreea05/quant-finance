@@ -96,6 +96,28 @@ So:
 - **The package is not installed into `python/.venv`.** This is deliberate: an
   installed copy would hide the one you just built.
 
+## Type stubs
+
+`quant_finance._core` is compiled, so tools that read Python source, such as
+mypy and VS Code, cannot see its functions. The type stubs fill that gap: one
+`.pyi` file per binding module in `python/src/quant_finance/_core/`, with each
+function's signature and no code. Python itself ignores them.
+
+- **What they give you:** mypy checks that each wrapper calls its binding
+  correctly, so a C++ signature change that the wrapper does not follow fails
+  `just py-type-check`. In VS Code, hover, autocomplete and go-to-definition
+  work on `_core`, and type errors show as you edit ([vscode.md](vscode.md)).
+- **How they are made:** `just py-stubs` builds the extension and runs
+  pybind11-stubgen on it. Never edit them by hand.
+- **When to regenerate them:** after any change in `cpp/bindings/`; commit
+  them with that change. `just py-stubs-check` (part of `just check` and CI)
+  fails with `Stubs are out of date` if you forget. Updates to pybind11 or
+  pybind11-stubgen, and a new version number, change them too.
+
+They also show how pybind11 sees each function. For example,
+`"flags.c_contiguous"` on an array argument means the binding marks it
+`.noconvert()` ([Passing arrays](#passing-arrays-between-c-and-python)).
+
 ## Passing arrays between C++ and Python
 
 Vectors and matrices cross between C++ and Python **without being copied**:

@@ -63,7 +63,8 @@ For example: `C++: Add pricing.intrinsic_value`.
 - Release the GIL for slow functions: add
   `py::call_guard<py::gil_scoped_release>()` to the `def`, as in
   `cpp/bindings/src/example.cpp`.
-- Run `just py-stubs` after any change, and commit the updated stubs.
+- Run `just py-stubs` after any change, and commit the updated stubs
+  ([why](docs/architecture.md#type-stubs)).
 
 ### Python
 

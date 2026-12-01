@@ -63,7 +63,8 @@ just cpp-test-coverage    # must stay at 100%
 - **Register it:** in `cpp/bindings/src/root.cpp`, `#include "pricing.hpp"`
   and call `add_pricing(parent);`. In `cpp/bindings/CMakeLists.txt`, add
   `src/pricing.cpp` to `pybind11_add_module(...)`.
-- **Type stubs:** run `just py-stubs`.
+- **Type stubs:** run `just py-stubs`, and commit them
+  ([what they are](architecture.md#type-stubs)).
 
 ## 4. Write the Python wrapper
 
