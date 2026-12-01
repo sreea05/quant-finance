@@ -101,12 +101,14 @@ commit. To fix a single failure, run its own command.
 | Python types | `just py-type-check` | |
 | C++ static analysis | `just cpp-tidy` | |
 | Type stubs up to date | `just py-stubs-check` (fix: build, then commit the stubs) | |
+| uv lockfile matches `pyproject.toml` | `just py-lock-check` (fix: `cd python && uv lock`) | |
 | C++ tests | `just cpp-test` | |
 | Python tests | `just py-test` | |
 | C++ coverage 100% | `just cpp-test-coverage` | |
 | Python coverage 100% | `just py-test-coverage` | |
 | Sanitizers | `just cpp-test asan`, `just cpp-test tsan` | |
 | C++ package zip works in another project | `just cpp-package` | |
+| Python wheel builds | `just py-package` | |
 | Docs build without warnings | `just cpp-docs`, `just py-docs` | |
 
 Compiler warnings are errors in the development builds (the `release`,
