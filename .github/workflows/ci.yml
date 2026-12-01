@@ -30,7 +30,7 @@ jobs:
       - name: Python lint check
         run: just py-lint-check
       - name: Python type check
-        run: just py-typecheck
+        run: just py-type-check
       - name: clang-tidy
         run: just cpp-tidy
       - name: Type stubs are up to date

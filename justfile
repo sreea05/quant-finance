@@ -86,7 +86,7 @@ py-test-coverage: cpp-build
 # tests use the release extension.
 [doc("Run every check CI runs; do this before opening a pull request")]
 [group("checks")]
-check: cpp-format-check py-format-check py-lint-check py-typecheck cpp-test-coverage cpp-test cpp-tidy py-stubs-check py-test py-test-coverage cpp-test-install (cpp-test "asan") (cpp-test "tsan") cpp-docs py-docs
+check: cpp-format-check py-format-check py-lint-check py-type-check cpp-test-coverage cpp-test cpp-tidy py-stubs-check py-test py-test-coverage cpp-test-install (cpp-test "asan") (cpp-test "tsan") cpp-docs py-docs
 
 # Format C++ code (clang-format)
 [group("checks")]
@@ -129,7 +129,7 @@ py-lint-check:
 
 # Run Python type checker (mypy)
 [group("checks")]
-py-typecheck:
+py-type-check:
     cd {{py_dir}} && uv run mypy src/ tests/ ../tools/
 
 # Regenerate the _core type stubs (src/quant_finance/_core/*.pyi)

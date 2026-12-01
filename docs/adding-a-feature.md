@@ -108,7 +108,7 @@ belong in C++.
 
 ```bash
 just py-test-coverage     # must stay at 100%
-just py-typecheck
+just py-type-check
 ```
 
 ## 6. Document it
