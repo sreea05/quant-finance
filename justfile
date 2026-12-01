@@ -16,12 +16,16 @@ install:
     cd {{ py_dir }} && uv sync --locked
     cd {{ cpp_dir }} && "${VCPKG_ROOT:?set VCPKG_ROOT to your vcpkg directory (see README)}/vcpkg" install --x-feature=tests
     uv run --project {{ py_dir }} pre-commit install
+    @echo "Installed: {{ py_dir }}/.venv/ (Python and dev tools), {{ cpp_dir }}/vcpkg_installed/ (C++ libraries)"
 
 # Build the C++ library, its tests and the Python extension (preset: release, debug, asan or tsan)
 [group("build and test")]
 cpp-build preset="release":
     cd {{ cpp_dir }} && "{{ cmake_exe }}" --preset {{ preset }}
     cd {{ cpp_dir }} && "{{ cmake_exe }}" --build --preset {{ preset }}
+    @echo "Build: {{ cpp_dir }}/build/{{ preset }}/"
+    @if grep -q '^QF_BUILD_BINDINGS:BOOL=ON' {{ cpp_dir }}/build/{{ preset }}/CMakeCache.txt; then \
+        echo "Python extension and type stubs: {{ py_dir }}/src/quant_finance/"; fi
 
 # Writes the results to cpp/build/<preset>/test-results/<all|unit|integration>
 # .xml and .html; the HTML is written even when tests fail.
@@ -44,17 +48,25 @@ cpp-test preset="release" kind="": (cpp-build preset)
     fi
     exit "$status"
 
-# Run C++ tests with coverage report (output: cpp/coverage/html/)
+# The report is written, and its location printed, even when coverage is below
+# 100%, which is when you need it.
+[doc("Run C++ tests with coverage report (output: cpp/coverage/html/)")]
 [group("build and test")]
 cpp-test-coverage: (cpp-build "debug")
-    find {{ cpp_dir }}/build/debug -name '*.gcda' -delete
-    cd {{ cpp_dir }} && "{{ ctest_exe }}" --preset debug --output-junit test-results/all.xml
-    mkdir -p {{ cpp_dir }}/coverage/html
-    cd {{ cpp_dir }} && "{{ venv_bin }}/gcovr" --config gcovr/gcovr.cfg --root . --filter 'lib/src/' --filter 'lib/inc/' \
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd {{ cpp_dir }}
+    find build/debug -name '*.gcda' -delete
+    "{{ ctest_exe }}" --preset debug --output-junit test-results/all.xml
+    rm -rf coverage/html && mkdir -p coverage/html
+    status=0
+    "{{ venv_bin }}/gcovr" --config gcovr/gcovr.cfg --root . --filter 'lib/src/' --filter 'lib/inc/' \
         --exclude-unreachable-branches --exclude-throw-branches --decisions \
         --html-template-dir gcovr/templates \
         --print-summary --html-details coverage/html/index.html --txt \
-        --fail-under-line 100 --fail-under-branch 100 --fail-under-decision 100
+        --fail-under-line 100 --fail-under-branch 100 --fail-under-decision 100 || status=$?
+    echo "Coverage report: {{ cpp_dir }}/coverage/html/index.html"
+    exit "$status"
 
 # Writes the results to python/test-results/<all|unit|integration>.xml and
 # .html; the HTML is written even when tests fail.
@@ -76,10 +88,22 @@ py-test kind="": cpp-build
     fi
     exit "$status"
 
-# Run Python tests with coverage (output: python/coverage/html/)
+# The report is written, and its location printed, even when coverage is below
+# 100%, which is when you need it.
+[doc("Run Python tests with coverage (output: python/coverage/html/)")]
 [group("build and test")]
 py-test-coverage: cpp-build
-    cd {{ py_dir }} && uv run pytest tests/unit/ tests/integration/ -v --cov=quant_finance --cov-branch --cov-report=term-missing --cov-report=html:coverage/html --cov-fail-under=100
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd {{ py_dir }}
+    rm -rf coverage/html
+    status=0
+    uv run pytest tests/unit/ tests/integration/ -v --cov=quant_finance --cov-branch \
+        --cov-report=term-missing --cov-report=html:coverage/html --cov-fail-under=100 || status=$?
+    if [[ -f coverage/html/index.html ]]; then
+        echo "Coverage report: {{ py_dir }}/coverage/html/index.html"
+    fi
+    exit "$status"
 
 # The debug build (coverage) runs before the release build, so the Python
 # tests use the release extension.
@@ -150,11 +174,13 @@ py-stubs-check: cpp-build
 [group("docs")]
 cpp-docs:
     cd {{ cpp_dir }} && doxygen docs/Doxyfile
+    @echo "C++ API docs: {{ cpp_dir }}/docs/build/index.html"
 
 # Generate Python API documentation (output: python/docs/build/)
 [group("docs")]
 py-docs:
     cd {{ py_dir }} && uv run sphinx-build -W --keep-going -b html docs docs/build
+    @echo "Python API docs: {{ py_dir }}/docs/build/index.html"
 
 # The package preset builds the library alone in Release and Debug (one
 # multi-config build folder), and CPack zips both (see
@@ -183,6 +209,7 @@ cpp-package:
         "{{ cmake_exe }}" --build "$tmp/build" --config "$config"
         "$tmp/build/$config/test_package"
     done
+    echo "C++ package: $(ls {{ cpp_dir }}/dist/*.zip)"
 
 # The wheel runs on this machine's Python (the venv's) and on Linux systems at
 # least as new as this one. Portable wheels, for older Linux systems
@@ -199,6 +226,7 @@ cpp-package:
 py-package:
     rm -rf {{ py_dir }}/dist
     cd {{ py_dir }} && uv build --wheel --no-build-isolation --python .venv/bin/python
+    @echo "Python package: $(ls {{ py_dir }}/dist/*.whl)"
 
 # git clean -X also deletes files ignored by your global git ignore file.
 [doc("Delete everything .gitignore lists (run `just install` afterwards)")]
