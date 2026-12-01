@@ -128,6 +128,7 @@ request and push to `main`. Its jobs run in parallel:
 | Coverage | C++ and Python coverage, both 100% |
 | Sanitizer (asan), Sanitizer (tsan) | The C++ tests under each sanitizer |
 | Docs | The C++ and Python API docs (warnings fail the build) |
+| CI passed | Succeeds only if every job above did; a pull request needs it to merge |
 
 Nothing is published; the test jobs only attach their test reports to the run.
 All jobs share the setup in `.github/actions/setup/action.yml`.

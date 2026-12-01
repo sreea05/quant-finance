@@ -16,9 +16,9 @@ This file is the single list of rules a change must follow.
    pre-commit also runs the formatting and lint checks on every commit.
 4. Push the branch and open a pull request against `main`.
 
-CI runs every check on the pull request. Merge it with **Squash and merge** or
-**Rebase and merge**; merge commits are not allowed, and nobody can push to
-`main` directly. These rules come from `.github/rulesets/main.json` (see
+CI runs every check on the pull request, and it can only be merged once CI
+passes. Merge it with **Squash and merge** or **Rebase and merge**; merge
+commits are not allowed, and nobody can push to `main` directly. These rules come from `.github/rulesets/main.json` (see
 [one-time setup](docs/maintenance.md#one-time-setup)).
 
 ## Conventions
