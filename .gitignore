@@ -17,6 +17,7 @@
 /python/coverage/
 /python/.coverage
 /python/docs/build/
+/python/test-results/
 /python/dist/
 /wheelhouse/
 
