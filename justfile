@@ -101,7 +101,7 @@ _pytest kind coverage:
 # use the release extension.
 [doc("Run every check CI runs; do this before opening a pull request")]
 [group("checks")]
-check: cpp-format-check py-format-check py-lint-check py-type-check cpp-test-coverage cpp-test cpp-tidy py-stubs-check py-test py-test-coverage cpp-package (cpp-test "asan") (cpp-test "tsan") cpp-docs py-docs
+check: cpp-format-check py-format-check py-lint-check py-type-check py-lock-check cpp-test-coverage cpp-test cpp-tidy py-stubs-check py-test py-test-coverage cpp-package py-package (cpp-test "asan") (cpp-test "tsan") cpp-docs py-docs
 
 # Format the C++ code (clang-format)
 [group("checks")]
@@ -146,6 +146,11 @@ py-lint-check:
 [group("checks")]
 py-type-check:
     cd {{ py_dir }} && uv run mypy src/ tests/ ../tools/
+
+# Check python/uv.lock matches python/pyproject.toml
+[group("checks")]
+py-lock-check:
+    cd {{ py_dir }} && uv lock --check
 
 # Check the committed type stubs match the bindings
 [group("checks")]

@@ -50,7 +50,7 @@ jobs:
         run: just py-stubs-check
       - name: Check the uv lockfile is up to date
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: cd python && uv lock --check
+        run: just py-lock-check
 
   # The C++ library with each compiler: release tests, debug tests (with the
   # coverage report on GCC), and the package zip. No Python tests.
