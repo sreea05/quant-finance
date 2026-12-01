@@ -38,8 +38,7 @@ write their results to an HTML page (and `.xml`), even when tests fail:
 - `python/test-results/<all|unit|integration>.html`
 
 Open it in a browser for each test's result and output, with a tab each for
-unit and integration tests. In CI, each test job attaches the same files to
-its run on GitHub.
+unit and integration tests. CI attaches the same files to each run.
 
 ## Dependencies
 
@@ -118,20 +117,21 @@ compiler cannot break a package build.
 ## CI
 
 GitHub Actions runs one workflow, `.github/workflows/ci.yml`, on every pull
-request and push to `main`. Its jobs run in parallel:
+request and push to `main`. Its jobs run in parallel, each running `just`
+recipes:
 
-| Job | Does |
+| Job | Runs |
 |-----|------|
-| Lint and static analysis | Formatting, lint, types, clang-tidy, type stubs, the uv lockfile |
-| C++ (gcc), C++ (clang) | The C++ tests, the Python tests (Python 3.13) and the C++ package check, with each compiler |
-| Python 3.12, Python 3.14 | The Python tests on the other supported versions |
-| Coverage | C++ and Python coverage, both 100% |
-| Sanitizer (asan), Sanitizer (tsan) | The C++ tests under each sanitizer |
-| Docs | The C++ and Python API docs (warnings fail the build) |
-| CI passed | Succeeds only if every job above did; a pull request needs it to merge |
+| **Lint** | The C++ and Python formatting, clang-tidy, ruff, mypy, the type stubs and the uv lockfile checks |
+| **C++ (GCC)**, **C++ (Clang)** | With each compiler: the C++ tests in a release and a debug build (with the coverage report on GCC), and the package zip check |
+| **C++ sanitizers** | The C++ tests under AddressSanitizer with UndefinedBehaviorSanitizer, then under ThreadSanitizer |
+| **Python 3.12**, **Python 3.13**, **Python 3.14** | With each version: the bindings from the C++ release build, the Python tests with the coverage report, and the wheel |
+| **Docs** | The C++ and Python API docs (warnings fail the build) |
+| **CI passed** | Succeeds only if every job above did; a pull request needs it to merge |
 
-Nothing is published; the test jobs only attach their test reports to the run.
-All jobs share the setup in `.github/actions/setup/action.yml`.
+Nothing is published. Each job attaches its test and coverage reports to the
+run on GitHub, for 14 days. All jobs share the setup in
+`.github/actions/setup/action.yml`.
 
 ## Build configurations
 

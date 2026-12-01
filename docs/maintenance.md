@@ -77,9 +77,8 @@ Dependabot cannot update these. Bump them by hand.
 Then run `cd python && uv lock`.
 
 **The default Python** (3.13 now) is set only in `python/.python-version`.
-Development and every CI job except `python` use it. To change it, edit that
-file, then put the old default in `matrix.python` of the `python` job and take
-the new one out, so each supported version is tested once.
+Development and every CI job except the `python` ones use it; to change it,
+edit that file.
 
 **Either way**, update the versions listed in `docs/packages.md` and
 `docs/tooling.md` (CI), and add a line to `CHANGELOG.md`.
