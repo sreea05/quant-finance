@@ -39,7 +39,8 @@ cpp-test preset="release" kind="": (cpp-build preset)
         {{ if kind == "" { "" } else { "-L '^" + kind + "$'" } }} \
         --output-junit "$PWD/$results.xml" || status=$?
     if [[ -f "$results.xml" ]]; then
-        "{{venv_bin}}/junit2html" "$results.xml" "$results.html"
+        "{{venv_bin}}/python" "{{justfile_directory()}}/tools/test_report.py" "$results.xml" "$results.html" \
+            "C++ tests · {{preset}} · {{ if kind == "" { "all" } else { kind } }}"
         echo "Test report: {{cpp_dir}}/$results.html"
     fi
     exit "$status"
@@ -92,29 +93,29 @@ cpp-tidy: cpp-build
 # Format Python code and sort imports (ruff)
 [group("checks")]
 py-format:
-    cd {{py_dir}} && uv run ruff check --select I --fix src/ tests/
-    cd {{py_dir}} && uv run ruff format src/ tests/
+    cd {{py_dir}} && uv run ruff check --select I --fix src/ tests/ ../tools/
+    cd {{py_dir}} && uv run ruff format src/ tests/ ../tools/
 
 # Check Python formatting and import order (ruff)
 [group("checks")]
 py-format-check:
-    cd {{py_dir}} && uv run ruff format --check src/ tests/
-    cd {{py_dir}} && uv run ruff check --select I src/ tests/
+    cd {{py_dir}} && uv run ruff format --check src/ tests/ ../tools/
+    cd {{py_dir}} && uv run ruff check --select I src/ tests/ ../tools/
 
 # Fix Python lint issues (ruff)
 [group("checks")]
 py-lint-fix:
-    cd {{py_dir}} && uv run ruff check --fix src/ tests/
+    cd {{py_dir}} && uv run ruff check --fix src/ tests/ ../tools/
 
 # Check Python linting (ruff)
 [group("checks")]
 py-lint-check:
-    cd {{py_dir}} && uv run ruff check src/ tests/
+    cd {{py_dir}} && uv run ruff check src/ tests/ ../tools/
 
 # Run Python type checker (mypy)
 [group("checks")]
 py-typecheck:
-    cd {{py_dir}} && uv run mypy src/ tests/
+    cd {{py_dir}} && uv run mypy src/ tests/ ../tools/
 
 # Regenerate the _core type stubs (src/quant_finance/_core/*.pyi)
 [group("checks")]

@@ -28,7 +28,9 @@ through it.
 ├── README.md, CONTRIBUTING.md, CHANGELOG.md, SECURITY.md
 ├── justfile                 every command (run `just` to list them)
 ├── docs/                    these guides
-├── tools/install-vcpkg.sh   installs vcpkg at the pinned version
+├── tools/
+│   ├── install-vcpkg.sh     installs vcpkg at the pinned version
+│   └── test_report.py       turns the C++ test results into an HTML report
 ├── cpp/
 │   ├── lib/
 │   │   ├── inc/quant_finance/   public headers

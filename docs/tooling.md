@@ -141,7 +141,7 @@ C++ builds use the CMake presets in `cpp/CMakePresets.json`. Each writes to
 | **scikit-build-core** | Builds the Python wheel by running CMake | `python/pyproject.toml` |
 | **Google Test**, **pytest** | C++ and Python tests | `cpp/lib/tests/`, `python/tests/` |
 | **gcovr**, **pytest-cov** | Test coverage (100% required) | `justfile`, `cpp/gcovr/gcovr.cfg` |
-| **junit2html** | Turns the C++ test results into an HTML report | `justfile` |
+| **`tools/test_report.py`** | Turns the C++ test results into an HTML report (our own script) | `tools/test_report.py` |
 | **clang-format**, **ruff** | Formatting (C++, Python) | `cpp/.clang-format`, `python/ruff.toml` |
 | **clang-tidy**, **ruff**, **mypy** | Static analysis (C++, Python lint, Python types) | `cpp/.clang-tidy`, `python/ruff.toml`, `python/mypy.ini` |
 | **Sanitizers** (ASan, UBSan, TSan) | Find memory errors, undefined behaviour and data races in C++ | `cpp/CMakePresets.json` |
