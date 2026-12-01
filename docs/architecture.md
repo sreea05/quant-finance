@@ -70,10 +70,10 @@ Created by commands and ignored by git (`just clean` deletes them all; run
 | `cpp/docs/build/`, `python/docs/build/` | `just cpp-docs`, `just py-docs` |
 | `cpp/dist/`, `python/dist/`, `python/build/`, `wheelhouse/` | the package builds |
 
-`.gitignore` lists only these, plus tool caches. `just clean` deletes whatever
-it matches, so don't add personal files (editor settings, `.env`) to it:
-ignore those in your global git ignore file
-(`~/.config/git/ignore`), which `just clean` leaves alone.
+`.gitignore` lists only these, plus tool caches. `just clean` runs
+`git clean -Xdf`, which deletes every file git ignores, including files your
+global git ignore file (`~/.config/git/ignore`) matches. So never make git
+ignore a file you want to keep.
 
 ## How Python gets the C++ code
 
