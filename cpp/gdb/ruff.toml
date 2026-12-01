@@ -1,0 +1,2 @@
+# Lint the gdb pretty-printers with the same rules as the Python package.
+extend = "../../python/ruff.toml"

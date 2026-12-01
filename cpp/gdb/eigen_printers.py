@@ -297,7 +297,7 @@ class Pmat(gdb.Command):
     def __init__(self) -> None:
         super().__init__("pmat", gdb.COMMAND_USER)
 
-    def invoke(self, arg: str, from_tty: bool) -> None:
+    def invoke(self, arg: str, _from_tty: bool) -> None:
         arg = arg.strip()
         if not arg:
             print("Usage: pmat VAR  or  pmat VAR[row, col]")
@@ -320,7 +320,7 @@ class Eshape(gdb.Command):
     def __init__(self) -> None:
         super().__init__("eshape", gdb.COMMAND_USER)
 
-    def invoke(self, arg: str, from_tty: bool) -> None:
+    def invoke(self, arg: str, _from_tty: bool) -> None:
         arg = arg.strip()
         if not arg:
             print("Usage: eshape VAR")
@@ -338,7 +338,7 @@ class Pnorm(gdb.Command):
     def __init__(self) -> None:
         super().__init__("pnorm", gdb.COMMAND_USER)
 
-    def invoke(self, arg: str, from_tty: bool) -> None:
+    def invoke(self, arg: str, _from_tty: bool) -> None:
         arg = arg.strip()
         if not arg:
             print("Usage: pnorm VAR")
@@ -355,7 +355,7 @@ class Pdiag(gdb.Command):
     def __init__(self) -> None:
         super().__init__("pdiag", gdb.COMMAND_USER)
 
-    def invoke(self, arg: str, from_tty: bool) -> None:
+    def invoke(self, arg: str, _from_tty: bool) -> None:
         arg = arg.strip()
         if not arg:
             print("Usage: pdiag VAR")
@@ -372,7 +372,7 @@ class Pstat(gdb.Command):
     def __init__(self) -> None:
         super().__init__("pstat", gdb.COMMAND_USER)
 
-    def invoke(self, arg: str, from_tty: bool) -> None:
+    def invoke(self, arg: str, _from_tty: bool) -> None:
         arg = arg.strip()
         if not arg:
             print("Usage: pstat VAR")
