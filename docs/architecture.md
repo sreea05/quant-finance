@@ -37,8 +37,8 @@ through it.
 │   │   ├── src/                 implementation
 │   │   └── tests/               unit/ and integration/ tests (Google Test)
 │   ├── bindings/            pybind11 code that builds quant_finance._core
-│   ├── cmake/               compiler warnings; config of the installed CMake package
-│   ├── test_package/        small project that checks the installed C++ package works
+│   ├── cmake/               compiler warnings; the installed CMake package and its zip (CPack)
+│   ├── test_package/        small project that checks the C++ package zip works
 │   ├── docs/                Doxygen config
 │   ├── gcovr/               coverage report config and templates
 │   ├── gdb/                 debugger helpers for Eigen matrices
@@ -71,7 +71,7 @@ Created by commands and ignored by git (`just clean` deletes them all; run
 | `cpp/build/<preset>/test-results/`, `python/test-results/` | `just cpp-test`, `just py-test`: test reports |
 | `cpp/coverage/`, `python/coverage/` | `just cpp-test-coverage`, `just py-test-coverage` |
 | `cpp/docs/build/`, `python/docs/build/` | `just cpp-docs`, `just py-docs` |
-| `cpp/dist/`, `python/dist/`, `python/build/`, `wheelhouse/` | the package builds |
+| `cpp/dist/`, `python/dist/`, `python/build/`, `wheelhouse/` | the package builds ([packages.md](packages.md)) |
 
 `.gitignore` lists only these, plus tool caches. `just clean` runs
 `git clean -Xdf`, which deletes every file git ignores, including files your

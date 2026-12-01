@@ -30,6 +30,7 @@ will contain.
 - A CMake package: `find_package(quant_finance)` and
   `quant_finance::quant_finance`, with the CMake options `QF_BUILD_BINDINGS`
   and `QF_WARNINGS_AS_ERRORS`.
-- Local package builds: `just cpp-build-pkg`, `just py-build-pkg` and
+- Local package builds: `just cpp-package` (a zip with the library and its
+  dependencies, for another CMake project), `just py-build-pkg` and
   `just py-build-wheels` (manylinux wheels for x86_64 and aarch64,
   CPython 3.12–3.14).

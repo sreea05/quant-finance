@@ -8,7 +8,7 @@ else.
 |---------|---------|--------|
 | Python wheel for this machine | `just py-build-pkg` | `python/dist/` |
 | Portable Python wheels (manylinux, x86_64 and aarch64) | `just py-build-wheels` (needs Docker) | `wheelhouse/` |
-| C++ (headers, static library, CMake config) | `just cpp-build-pkg` | `cpp/dist/` |
+| C++ zip for another CMake project | `just cpp-package` | `cpp/dist/quant_finance-<version>-linux-<arch>.zip` |
 
 ## Python
 
@@ -26,13 +26,25 @@ being copied.
 
 ## C++
 
-Add both `cpp/dist` and `cpp/vcpkg_installed/<triplet>` (for Eigen and
-spdlog) to `CMAKE_PREFIX_PATH`, then:
+`just cpp-package` builds one zip that another CMake project can use on its
+own. It holds quant_finance (headers, static library, CMake config) and the
+libraries it needs: Eigen, spdlog and fmt, in release and debug builds. Give
+the zip to whoever needs it; `USAGE.txt` inside repeats the steps below.
+
+To use it, unzip it anywhere, add the unzipped folder to `CMAKE_PREFIX_PATH`
+(for example `-DCMAKE_PREFIX_PATH=/path/to/quant_finance-0.1.0-linux-x86_64`),
+then:
 
 ```cmake
 find_package(quant_finance CONFIG REQUIRED)
 target_link_libraries(my_app PRIVATE quant_finance::quant_finance)
 ```
 
-`just cpp-test-install` checks that this works, by building
-`cpp/test_package/` against the installed package.
+The other project needs C++20, the same Linux architecture, and a GCC or
+Clang whose standard library is the same as or newer than the one the zip was
+built with (`USAGE.txt` names it).
+
+CPack builds the zip (`cpp/cmake/Packaging.cmake`). Then `just cpp-package`
+checks it: it unzips it into an empty folder and builds `cpp/test_package/`
+against those files alone, failing if any package is found elsewhere on the
+machine.

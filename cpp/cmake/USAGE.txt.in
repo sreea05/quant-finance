@@ -1,0 +1,9 @@
+quant_finance @PROJECT_VERSION@ for Linux @CMAKE_SYSTEM_PROCESSOR@, built with @CMAKE_CXX_COMPILER_ID@ @CMAKE_CXX_COMPILER_VERSION@.
+
+Add this folder to CMAKE_PREFIX_PATH, then in your CMakeLists.txt:
+
+    find_package(quant_finance CONFIG REQUIRED)
+    target_link_libraries(my_app PRIVATE quant_finance::quant_finance)
+
+Your project needs C++20. Eigen, spdlog and fmt are included (licences
+under share/<name>/copyright); quant_finance's licence is LICENSE.
