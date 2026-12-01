@@ -42,7 +42,7 @@ through it.
 │   ├── test_package/        small project that checks the C++ package zip works
 │   ├── docs/                Doxygen config
 │   ├── gcovr/               coverage report config and templates
-│   ├── gdb/                 debugger helpers for Eigen matrices
+│   ├── gdb/                 debugger helpers for Eigen matrices (Python, linted with python/ruff.toml)
 │   ├── CMakeLists.txt       build (sets the project version)
 │   ├── CMakePresets.json    build configurations: release, debug, asan, tsan, package
 │   ├── vcpkg.json           C++ dependencies (Eigen, spdlog, gtest)
