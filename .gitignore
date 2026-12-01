@@ -1,4 +1,28 @@
-# cibuildwheel output
-wheelhouse/
-# Assembled documentation site (docs workflow)
-site/
+# Everything the build and tools create, and nothing else: `just clean`
+# deletes whatever matches here. Ignore personal files (editor settings,
+# .env, …) in your global git ignore file instead; `just clean` keeps those.
+
+# Dependencies (just install)
+/python/.venv/
+/cpp/vcpkg_installed/
+
+# C++ builds, coverage, docs and package
+/cpp/build/
+/cpp/coverage/
+/cpp/docs/build/
+/cpp/dist/
+
+# Python extension, builds, coverage, docs and package
+/python/src/quant_finance/_core.*.so
+/python/build/
+/python/coverage/
+/python/.coverage
+/python/docs/build/
+/python/dist/
+/wheelhouse/
+
+# Tool caches
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
