@@ -66,7 +66,7 @@ build-backend = "scikit_build_core.build"
 # ── Wheels (cibuildwheel) ────────────────────────────────────────────────────
 # Portable (manylinux) wheels. Nothing runs this; to build them (needs Docker),
 # from the repository root: uvx cibuildwheel python
-# (last used with cibuildwheel 4.3.5; see the comment above py-build-pkg in the
+# (last used with cibuildwheel 4.3.5; see the comment above py-package in the
 # justfile).
 [tool.cibuildwheel]
 build = ["cp312-*", "cp313-*", "cp314-*"]

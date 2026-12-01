@@ -6,7 +6,7 @@ else.
 
 | Package | Command | Output |
 |---------|---------|--------|
-| Python wheel for this machine | `just py-build-pkg` | `python/dist/` |
+| Python wheel for this machine | `just py-package` | `python/dist/` |
 | C++ zip for another CMake project | `just cpp-package` | `cpp/dist/quant_finance-<version>-linux-<arch>.zip` |
 
 ## Python
@@ -15,7 +15,7 @@ Supports CPython 3.12–3.14. Install the wheel into any environment that uses
 the same Python version as `python/.venv`:
 
 ```bash
-just py-build-pkg
+just py-package
 pip install python/dist/quant_finance-*.whl
 ```
 
