@@ -29,8 +29,8 @@ Dependabot opens weekly PRs for GitHub Actions and Python packages.
    - **pybind11 or pybind11-stubgen** update: run `just cpp-build` and commit
      the regenerated stubs.
 3. Keep `clang-format` and `clang-tidy` on the same major version (both are in
-   `python/pyproject.toml`). If Dependabot bumps only one of them to a new major,
-   bump the other in the same PR.
+   `python/pyproject.toml`). If Dependabot bumps only one of them to a new
+   major version, bump the other in the same PR.
 
 ## C++ libraries
 
@@ -64,7 +64,8 @@ Dependabot cannot update these. Bump them by hand.
 
 **To add 3.N** (once numpy has wheels for it):
 
-- `"cp3N-*"` in `[tool.cibuildwheel] build`, in `python/pyproject.toml`
+- `"cp3N-*"` in `[tool.cibuildwheel] build`, in `python/pyproject.toml` (used
+  only for portable wheels built by hand)
 - `"3.N"` in `matrix.python`, in `.github/workflows/ci.yml`
 
 **To drop 3.M**, remove it from those two places, then raise the minimum in:

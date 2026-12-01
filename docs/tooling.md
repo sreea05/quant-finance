@@ -38,7 +38,8 @@ would pass `py-test` to `cpp-test` as its preset.
 - `python/test-results/<all|unit|integration>.html`
 
 Open it in a browser for each test's result and output, with a tab each for
-unit and integration tests. CI uploads the same files with each test job.
+unit and integration tests. In CI, each test job attaches the same files to
+its run on GitHub.
 
 ## Dependencies
 
@@ -109,14 +110,15 @@ commit. To fix a single failure, run its own command.
 | C++ package zip works in another project | `just cpp-package` | |
 | Docs build without warnings | `just cpp-docs`, `just py-docs` | |
 
-Compiler warnings are also errors in every `just` build and in `ci.yml`.
-Package builds (`just py-package`, `just cpp-package`) keep them as
-warnings, so a newer compiler cannot break a package build.
+Compiler warnings are errors in the development builds (the `release`,
+`debug`, `asan` and `tsan` presets), so also in CI. Package builds
+(`just py-package`, `just cpp-package`) keep them as warnings, so a newer
+compiler cannot break a package build.
 
 ## CI
 
 GitHub Actions runs two workflows on every pull request and push to `main`.
-Nothing is uploaded or published.
+Nothing is published; the test jobs only attach their test reports to the run.
 
 | Workflow | Does |
 |----------|------|
@@ -155,5 +157,5 @@ C++ builds use the CMake presets in `cpp/CMakePresets.json`. Each writes to
 | **Doxygen**, **Sphinx** | API documentation (C++, Python) | `cpp/docs/Doxyfile`, `python/docs/` |
 | **pre-commit** | Checks formatting and lint on every `git commit` | `.pre-commit-config.yaml` |
 | **cibuildwheel** | Not run; configured for portable Linux wheels (manylinux) if ever needed (see the `py-package` comment in the `justfile`) | `python/pyproject.toml` |
-| **GitHub Actions** | CI: checks, tests, wheel builds, docs builds | `.github/workflows/` |
+| **GitHub Actions** | CI: checks, tests, the C++ package check, docs builds | `.github/workflows/` |
 | **Dependabot** | Opens weekly PRs to update Actions and Python packages | `.github/dependabot.yml` |
