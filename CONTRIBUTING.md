@@ -37,6 +37,7 @@ One change per commit. Start the subject with the area it changes:
 | `workflows:` | `.github/`: workflows, the setup action, Dependabot |
 | `tools:` | `tools/` and `.pre-commit-config.yaml` |
 | `vscode:` | `.vscode/` |
+| `repo:` | Other files at the repository root, such as `.gitignore` and `LICENSE` |
 
 For example: `C++: Add pricing.intrinsic_value`.
 
