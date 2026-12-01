@@ -15,9 +15,10 @@ just cpp-format py-format
 just check               # everything CI checks; run before a pull request
 ```
 
-Recipe names start with the language (`cpp-` or `py-`). A name ending in
-`-check` only checks; without it, the recipe fixes: `just cpp-format`
-reformats the code, `just cpp-format-check` reports what would change.
+Apart from `install`, `check` and `clean`, recipe names start with the
+language (`cpp-` or `py-`). A name ending in `-check` only checks; without it,
+the recipe fixes: `just cpp-format` reformats the code, `just cpp-format-check`
+reports what would change.
 
 Test and package recipes build first, so tests never run against stale code.
 The build and test recipes take optional arguments:
@@ -131,8 +132,8 @@ recipes:
 | **Docs** | The C++ and Python API docs (warnings fail the build) |
 | **CI passed** | Succeeds only if every job above did; a pull request needs it to merge |
 
-Nothing is published. Each job attaches its test and coverage reports to the
-run on GitHub, for 14 days. All jobs share the setup in
+Nothing is published. The C++, sanitizer and Python jobs attach their test and
+coverage reports to the run on GitHub, for 14 days. All jobs share the setup in
 `.github/actions/setup/action.yml`.
 
 ## Build configurations
@@ -167,5 +168,5 @@ C++ builds use the CMake presets in `cpp/CMakePresets.json`. Each writes to
 | **Doxygen**, **Sphinx** | API documentation (C++, Python) | `cpp/docs/Doxyfile`, `python/docs/` |
 | **pre-commit** | Checks formatting and lint on every `git commit` | `.pre-commit-config.yaml` |
 | **cibuildwheel** | Not run; configured for portable Linux wheels (manylinux) if ever needed (see the `py-package` comment in the `justfile`) | `python/pyproject.toml` |
-| **GitHub Actions** | CI: checks, tests, the C++ package check, docs builds | `.github/workflows/` |
+| **GitHub Actions** | CI: checks, tests, package builds, docs builds | `.github/workflows/` |
 | **Dependabot** | Opens weekly PRs to update Actions and Python packages | `.github/dependabot.yml` |
