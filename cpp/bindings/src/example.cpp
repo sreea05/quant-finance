@@ -1,7 +1,7 @@
 #include <pybind11/eigen.h>
 #include <quant_finance/example.hpp>
 
-#include "example.hpp"
+#include "bindings.hpp"
 
 void add_example(py::module_& parent)
 {
