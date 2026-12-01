@@ -55,7 +55,8 @@ through its group or its namespace, and if it is in neither, it is left out
 `qf_classes`, `qf_functions` or `qf_types`. They are defined in
 `cpp/docs/groups.dox`; add a `@defgroup` there for a new one.
 
-**Namespaces.** Document a new namespace once, in its main header. Otherwise
+**Namespaces.** Document a new namespace once, in the first header of its
+area; an area has several headers, and only one needs it. Otherwise
 it has no page, and its members are listed only in their groups:
 
 ```cpp
