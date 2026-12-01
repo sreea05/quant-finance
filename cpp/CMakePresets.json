@@ -46,7 +46,8 @@
                 "CMAKE_BUILD_TYPE": "Debug",
                 "QF_BUILD_BINDINGS": "OFF",
                 "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g",
-                "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined"
+                "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined",
+                "Python_EXECUTABLE": null
             }
         },
         {
@@ -59,7 +60,8 @@
                 "CMAKE_BUILD_TYPE": "Debug",
                 "QF_BUILD_BINDINGS": "OFF",
                 "CMAKE_CXX_FLAGS": "-fsanitize=thread -fno-omit-frame-pointer -fno-sanitize-recover=all -g",
-                "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=thread"
+                "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=thread",
+                "Python_EXECUTABLE": null
             }
         },
         {
