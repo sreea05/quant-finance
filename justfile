@@ -205,7 +205,7 @@ cpp-package:
         "{{ cmake_exe }}" --build "$tmp/build" --config "$config"
         "$tmp/build/$config/test_package"
     done
-    echo "C++ package: $(ls {{ cpp_dir }}/dist/*.zip)"
+    echo "C++ package: {{ cpp_dir }}/$(ls dist/*.zip)"
 
 # --no-build-isolation builds with python/.venv, so uv.lock pins the build
 # tools, as it does for the tests.
