@@ -109,19 +109,18 @@ commit. To fix a single failure, run its own command.
 | C++ package zip works in another project | `just cpp-package` | |
 | Docs build without warnings | `just cpp-docs`, `just py-docs` | |
 
-Compiler warnings are also errors in every `just` build and in `ci.yml`. Wheel
-builds (`just py-build-pkg`, `wheels.yml`) keep them as
+Compiler warnings are also errors in every `just` build and in `ci.yml`.
+Package builds (`just py-build-pkg`, `just cpp-package`) keep them as
 warnings, so a newer compiler cannot break a package build.
 
 ## CI
 
-GitHub Actions runs three workflows on every pull request and push to `main`.
+GitHub Actions runs two workflows on every pull request and push to `main`.
 Nothing is uploaded or published.
 
 | Workflow | Does |
 |----------|------|
 | `ci.yml` | Formatting, lint, types, clang-tidy and stubs once; tests and the package check with GCC and Clang on Python 3.12, 3.13 and 3.14; coverage once (GCC, Python 3.13); both sanitizers |
-| `wheels.yml` | Builds manylinux wheels (x86_64, aarch64) and runs the Python tests against each one |
 | `docs.yml` | Builds the C++ and Python docs (warnings fail the build) |
 
 ## Build configurations
@@ -155,6 +154,6 @@ C++ builds use the CMake presets in `cpp/CMakePresets.json`. Each writes to
 | **pybind11-stubgen** | Generates Python type hints (`.pyi`) for the C++ module, on every C++ build | `cpp/bindings/CMakeLists.txt` |
 | **Doxygen**, **Sphinx** | API documentation (C++, Python) | `cpp/docs/Doxyfile`, `python/docs/` |
 | **pre-commit** | Checks formatting and lint on every `git commit` | `.pre-commit-config.yaml` |
-| **cibuildwheel** | Builds portable Linux wheels (manylinux) in CI (`wheels.yml`) | `python/pyproject.toml` |
+| **cibuildwheel** | Not run; configured for portable Linux wheels (manylinux) if ever needed (see the `py-build-pkg` comment in the `justfile`) | `python/pyproject.toml` |
 | **GitHub Actions** | CI: checks, tests, wheel builds, docs builds | `.github/workflows/` |
 | **Dependabot** | Opens weekly PRs to update Actions and Python packages | `.github/dependabot.yml` |

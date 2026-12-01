@@ -64,8 +64,10 @@ requires = ["scikit-build-core>=0.12", "pybind11>=3"]
 build-backend = "scikit_build_core.build"
 
 # ── Wheels (cibuildwheel) ────────────────────────────────────────────────────
-# Used by .github/workflows/wheels.yml. To run it locally (needs Docker), from
-# the repository root: uvx cibuildwheel@<the version in wheels.yml> python
+# Portable (manylinux) wheels. Nothing runs this; to build them (needs Docker),
+# from the repository root: uvx cibuildwheel python
+# (last used with cibuildwheel 4.3.5; see the comment above py-build-pkg in the
+# justfile).
 [tool.cibuildwheel]
 build = ["cp312-*", "cp313-*", "cp314-*"]
 # Linux only (manylinux x86_64 and aarch64); musllinux and 32-bit are not supported.
