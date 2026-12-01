@@ -16,12 +16,13 @@ just check               # everything CI checks; run before a pull request
 ```
 
 Apart from `install`, `check` and `clean`, recipe names start with the
-language (`cpp-` or `py-`). A name ending in `-check` only checks; without it,
-the recipe fixes: `just cpp-format` reformats the code, `just cpp-format-check`
-reports what would change.
+language (`cpp-` or `py-`). Formatting and lint come in pairs: the `-check`
+recipe only reports (`just cpp-format-check`), the other one fixes the code
+(`just cpp-format`, `just py-format`, `just py-lint-fix`).
 
-Test and package recipes build first, so tests never run against stale code.
-The build and test recipes take optional arguments:
+Recipes that need the compiled code (tests, `cpp-tidy`, `py-stubs-check`,
+packages) build it first, so they never run against stale code. The build and
+test recipes take optional arguments:
 
 | Command | Runs |
 |---------|------|
@@ -120,8 +121,9 @@ compiler cannot break a package build.
 ## CI
 
 GitHub Actions runs one workflow, `.github/workflows/ci.yml`, on every pull
-request and push to `main`. Its jobs run in parallel, each running `just`
-recipes:
+request to `main`, every push to `main`, and by hand (**Actions → CI → Run
+workflow**). A new push to a pull request cancels its older run. The jobs run
+in parallel, each running `just` recipes:
 
 | Job | Runs |
 |-----|------|
