@@ -26,7 +26,9 @@ come from `.github/rulesets/main.json` (see
 
 ### Commits
 
-One change per commit. Start the subject with the area it changes:
+One change per commit, and every commit passes the checks: a rebase merge
+puts each commit on `main` as it is. Start the subject with the area it
+changes:
 
 | Prefix | For changes to |
 |--------|----------------|
@@ -94,6 +96,13 @@ For example: `C++: Add pricing.intrinsic_value`.
 
 Don't silence a failing check (warning, clang-tidy, coverage) without a comment
 explaining why.
+
+### Dependencies
+
+- Only adopt versions released at least two weeks ago, for new and updated
+  dependencies alike. Dependabot already waits 14 days.
+- Python: a minimum version (`>=`) for what users need, an exact version (`==`)
+  for dev tools. [How to add one](docs/tooling.md#adding-a-dependency).
 
 ### Changelog
 
