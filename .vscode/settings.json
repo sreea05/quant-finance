@@ -47,5 +47,8 @@
             "source.organizeImports.ruff": "explicit"
         }
     },
-    "ruff.path": ["${workspaceFolder}/python/.venv/bin/ruff"]
+    "ruff.path": ["${workspaceFolder}/python/.venv/bin/ruff"],
+    "mypy-type-checker.importStrategy": "fromEnvironment",
+    "mypy-type-checker.interpreter": ["${workspaceFolder}/python/.venv/bin/python"],
+    "mypy-type-checker.cwd": "${workspaceFolder}/python"
 }
