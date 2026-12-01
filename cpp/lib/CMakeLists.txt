@@ -44,7 +44,6 @@ install(DIRECTORY inc/quant_finance
     COMPONENT dev
     FILES_MATCHING
         PATTERN "*.hpp"
-        PATTERN "groups.hpp" EXCLUDE
 )
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/generated/quant_finance/version.hpp
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/quant_finance
