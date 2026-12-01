@@ -16,7 +16,7 @@ PROJECT_NUMBER         =
 OUTPUT_DIRECTORY       = docs
 
 # ── Input ────────────────────────────────────────────────────────────────────
-INPUT                  = lib/inc lib/src
+INPUT                  = lib/inc lib/src docs/groups.dox
 FILE_PATTERNS          = *.hpp *.cpp *.hpp.in
 # version.hpp.in is a C++ header template; fill in its version placeholders.
 EXTENSION_MAPPING      = in=C++

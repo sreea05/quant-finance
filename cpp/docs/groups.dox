@@ -1,0 +1,18 @@
+// Doxygen group definitions for the C++ API docs: read by Doxygen only (see
+// INPUT in Doxyfile), never compiled. Put a symbol in a group with @ingroup in
+// its own header; add a @defgroup block below for a new group.
+
+/**
+ * @defgroup qf_classes Classes
+ * @brief All public classes in the quant_finance library.
+ */
+
+/**
+ * @defgroup qf_functions Free Functions
+ * @brief Standalone free functions in the quant_finance library.
+ */
+
+/**
+ * @defgroup qf_types Type Aliases
+ * @brief Common type aliases used throughout the quant_finance library.
+ */
