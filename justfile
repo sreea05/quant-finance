@@ -72,7 +72,7 @@ cpp-test-coverage: (cpp-build "debug")
 # .html; the HTML is written even when tests fail.
 [doc("Build (release), then run the Python tests (kind: unit, integration or both)")]
 [group("build and test")]
-py-test kind="": cpp-build
+py-test kind="": (cpp-build "release")
     #!/usr/bin/env bash
     set -euo pipefail
     cd {{ py_dir }}
@@ -92,7 +92,7 @@ py-test kind="": cpp-build
 # 100%, which is when you need it.
 [doc("Run Python tests with coverage (output: python/coverage/html/)")]
 [group("build and test")]
-py-test-coverage: cpp-build
+py-test-coverage: (cpp-build "release")
     #!/usr/bin/env bash
     set -euo pipefail
     cd {{ py_dir }}
@@ -125,7 +125,7 @@ cpp-format-check:
 
 # Run clang-tidy on all C++ sources (uses the release compile_commands.json)
 [group("checks")]
-cpp-tidy: cpp-build
+cpp-tidy: (cpp-build "release")
     cd {{ cpp_dir }} && "{{ venv_bin }}/clang-tidy" -p build/release --quiet $(git ls-files '*.cpp' ':!:test_package/*')
 
 # Format Python code and sort imports (ruff)
@@ -159,7 +159,7 @@ py-type-check:
 # they are stale exactly when the build leaves them different from git.
 [doc("Check the committed _core type stubs match the compiled extension")]
 [group("checks")]
-py-stubs-check: cpp-build
+py-stubs-check: (cpp-build "release")
     #!/usr/bin/env bash
     set -euo pipefail
     changes=$(git status --porcelain -- {{ py_dir }}/src/quant_finance/_core)
