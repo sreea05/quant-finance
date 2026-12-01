@@ -34,7 +34,7 @@ through it.
 │   └── ruff.toml            applies python/ruff.toml to tools/
 ├── cpp/
 │   ├── lib/
-│   │   ├── inc/quant_finance/   public headers
+│   │   ├── inc/quant_finance/   public headers: a folder per area, a header per concept
 │   │   ├── src/                 implementation
 │   │   └── tests/               unit/ and integration/ tests (Google Test)
 │   ├── bindings/            pybind11 code that builds quant_finance._core

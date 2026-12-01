@@ -46,7 +46,21 @@ For example: `C++: Add pricing.intrinsic_value`.
 
 ### C++
 
-- Public code lives in namespace `qf`.
+- Public code lives in namespace `qf`, with one nested namespace per area
+  (`qf::pricing`, `qf::math`).
+- Each area is a folder, holding one header per concept: a model, an
+  instrument, or a family of related functions, not one header per function.
+  Sources and unit tests mirror the headers:
+
+  | File | Example |
+  |------|---------|
+  | Header | `cpp/lib/inc/quant_finance/pricing/black_scholes.hpp` |
+  | Source | `cpp/lib/src/pricing/black_scholes.cpp` |
+  | Unit test | `cpp/lib/tests/unit/pricing/test_black_scholes.cpp` |
+
+  Only what the whole library shares, in namespace `qf` itself, sits at the
+  top level (`logger.hpp`, `version.hpp`). `example.hpp` is a placeholder that
+  will be removed; don't copy its layout.
 - Every public symbol has a Doxygen comment (see
   [docs/writing-docs.md](docs/writing-docs.md)). The docs build fails
   otherwise.
