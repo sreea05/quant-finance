@@ -18,14 +18,6 @@ install:
     cd {{cpp_dir}} && "${VCPKG_ROOT:?set VCPKG_ROOT to your vcpkg directory (see README)}/vcpkg" install --x-feature=tests
     uv run --project {{py_dir}} pre-commit install
 
-# Remove everything the build and tools create (run `just install` afterwards)
-[group("setup")]
-clean:
-    rm -rf {{cpp_dir}}/build {{cpp_dir}}/coverage {{cpp_dir}}/dist {{cpp_dir}}/docs/build {{cpp_dir}}/docs/xml {{cpp_dir}}/vcpkg_installed
-    rm -rf {{py_dir}}/.venv {{py_dir}}/build {{py_dir}}/dist {{py_dir}}/coverage {{py_dir}}/.coverage {{py_dir}}/docs/build
-    rm -rf {{py_dir}}/.mypy_cache {{py_dir}}/.pytest_cache {{py_dir}}/.ruff_cache {{py_dir}}/src/quant_finance/_core.*.so wheelhouse
-    find {{py_dir}} -name __pycache__ -type d -prune -exec rm -rf {} +
-
 # Build the C++ library, its tests and the Python extension (preset: release, debug, asan or tsan)
 [group("build and test")]
 cpp-build preset="release":
@@ -172,3 +164,10 @@ py-build-pkg:
 [group("packages")]
 py-build-wheels *args:
     uvx cibuildwheel@4.3.5 {{args}} {{py_dir}}
+
+# Your global git ignore file is not used, so files ignored only there (such
+# as editor or personal files) are kept.
+[doc("Delete everything .gitignore lists (run `just install` afterwards)")]
+[group("cleanup")]
+clean:
+    git -c core.excludesFile=/dev/null clean -Xdf

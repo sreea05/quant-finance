@@ -53,6 +53,7 @@ through it.
 │   └── ruff.toml, mypy.ini  lint and type-check settings
 ├── .github/                 CI workflows, their shared setup action, Dependabot, the ruleset for main
 ├── .vscode/                 editor settings and tasks (see vscode.md)
+├── .gitignore               the generated files below, and nothing else
 └── .pre-commit-config.yaml  checks run on every commit
 ```
 
@@ -68,6 +69,11 @@ Created by commands and ignored by git (`just clean` deletes them all; run
 | `cpp/coverage/`, `python/coverage/` | `just cpp-test-coverage`, `just py-test-coverage` |
 | `cpp/docs/build/`, `python/docs/build/` | `just cpp-docs`, `just py-docs` |
 | `cpp/dist/`, `python/dist/`, `python/build/`, `wheelhouse/` | the package builds |
+
+`.gitignore` lists only these, plus tool caches. `just clean` deletes whatever
+it matches, so don't add personal files (editor settings, `.env`) to it:
+ignore those in your global git ignore file
+(`~/.config/git/ignore`), which `just clean` leaves alone.
 
 ## How Python gets the C++ code
 
