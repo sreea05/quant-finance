@@ -14,8 +14,8 @@ version, and the GitHub settings the repository relies on.
 | Drop an old Python version | When it reaches end of life | [Python versions](#python-versions) |
 | Release a version | When you decide to | [Releasing a version](#releasing-a-version) |
 
-Only adopt new versions that are **at least two weeks old**. Dependabot already
-waits 14 days.
+Only adopt new versions that are **at least two weeks old**
+([rule](../CONTRIBUTING.md#dependencies)).
 
 ## Dependency updates
 

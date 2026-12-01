@@ -62,7 +62,8 @@ it with `tools/install-vcpkg.sh "$VCPKG_ROOT"`.
 
 ### Adding a dependency
 
-Only add versions that are at least two weeks old.
+Only add versions that are at least two weeks old
+([rule](../CONTRIBUTING.md#dependencies)).
 
 **A C++ library:**
 
