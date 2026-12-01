@@ -23,7 +23,12 @@ target_include_directories(quant_finance PUBLIC
 )
 
 target_compile_features(quant_finance PUBLIC cxx_std_20)
-set_target_properties(quant_finance PROPERTIES POSITION_INDEPENDENT_CODE ON)
+set_target_properties(quant_finance PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+    # libquant_financed.a, so the debug and release libraries can share one
+    # package folder.
+    DEBUG_POSTFIX d
+)
 
 # --- Install (component "dev"; wheel builds install only "python") ---
 set(_qf_cmake_dir "${CMAKE_INSTALL_LIBDIR}/cmake/quant_finance")
@@ -70,4 +75,10 @@ install(FILES
 
 if(BUILD_TESTING)
     add_subdirectory(tests)
+endif()
+
+# The C++ package zip (the package preset). Here, not in the top-level
+# CMakeLists.txt, because it needs the dependency versions found above.
+if(QF_PACKAGE)
+    include(Packaging)
 endif()

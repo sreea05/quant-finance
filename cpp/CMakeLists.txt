@@ -25,6 +25,7 @@ include(CompilerWarnings)
 
 option(BUILD_TESTING "Build tests" ON)
 option(QF_BUILD_BINDINGS "Build the _core Python extension module" ON)
+option(QF_PACKAGE "Configure the C++ package zip (cpack); see cmake/Packaging.cmake" OFF)
 
 if(BUILD_TESTING)
     enable_testing()
@@ -36,10 +37,4 @@ endif()
 add_subdirectory(lib)
 if(QF_BUILD_BINDINGS)
     add_subdirectory(bindings)
-endif()
-
-# The C++ package zip (cpack). Not for wheel builds, which scikit-build-core
-# packages itself.
-if(NOT DEFINED SKBUILD)
-    include(Packaging)
 endif()

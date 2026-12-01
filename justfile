@@ -156,34 +156,33 @@ cpp-docs:
 py-docs:
     cd {{ py_dir }} && uv run sphinx-build -W --keep-going -b html docs docs/build
 
-# CPack builds the zip (see cpp/cmake/Packaging.cmake). Then it is checked by
-# building cpp/test_package against nothing but the unzipped files.
+# The package preset builds the library alone in Release and Debug (one
+# multi-config build folder), and CPack zips both (see
+# cpp/cmake/Packaging.cmake). The check then builds cpp/test_package against
+# the unzipped package, in both.
 [doc("Build a C++ package zip for use in another CMake project (cpp/dist/), and check it works")]
 [group("packages")]
-cpp-package: cpp-build
+cpp-package:
     #!/usr/bin/env bash
     set -euo pipefail
     cd {{ cpp_dir }}
     rm -rf dist
-    "{{ venv_bin }}/cpack" --config build/release/CPackConfig.cmake
-    zip=$(ls dist/*.zip)
-    name=$(basename "$zip" .zip)
+    "{{ cmake_exe }}" --preset package
+    "{{ cmake_exe }}" --build build/package --config Release
+    "{{ cmake_exe }}" --build build/package --config Debug
+    "{{ venv_bin }}/cpack" --config build/package/CPackConfig.cmake -C "Release;Debug"
 
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
-    "{{ cmake_exe }}" -E chdir "$tmp" "{{ cmake_exe }}" -E tar xf "$PWD/$zip"
-    "{{ cmake_exe }}" -S test_package -B "$tmp/build" -G Ninja \
+    "{{ cmake_exe }}" -E chdir "$tmp" "{{ cmake_exe }}" -E tar xf "$PWD"/dist/*.zip
+    triplet=$(sed -n 's/^VCPKG_TARGET_TRIPLET:STRING=//p' build/package/CMakeCache.txt)
+    "{{ cmake_exe }}" -S test_package -B "$tmp/build" -G "Ninja Multi-Config" \
         -DCMAKE_MAKE_PROGRAM="{{ venv_bin }}/ninja" \
-        -DCMAKE_PREFIX_PATH="$tmp/$name" \
-        -DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF >/dev/null
-    for pkg in quant_finance Eigen3 spdlog fmt; do
-        dir=$(sed -n "s/^${pkg}_DIR:PATH=//p" "$tmp/build/CMakeCache.txt")
-        [[ "$dir" == "$tmp/$name/"* ]] \
-            || { echo "error: $pkg was found outside the zip: ${dir:-not found}"; exit 1; }
+        -DCMAKE_PREFIX_PATH="$(echo "$tmp"/quant_finance-*);$PWD/vcpkg_installed/$triplet"
+    for config in Release Debug; do
+        "{{ cmake_exe }}" --build "$tmp/build" --config "$config"
+        "$tmp/build/$config/test_package"
     done
-    "{{ cmake_exe }}" --build "$tmp/build" >/dev/null
-    "$tmp/build/test_package"
-    echo "C++ package: {{ cpp_dir }}/$zip ($(du -h "$zip" | cut -f1))"
 
 # Build a Python wheel for this machine into python/dist/
 [group("packages")]

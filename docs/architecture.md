@@ -43,7 +43,7 @@ through it.
 │   ├── gcovr/               coverage report config and templates
 │   ├── gdb/                 debugger helpers for Eigen matrices
 │   ├── CMakeLists.txt       build (sets the project version)
-│   ├── CMakePresets.json    build configurations: release, debug, asan, tsan
+│   ├── CMakePresets.json    build configurations: release, debug, asan, tsan, package
 │   └── vcpkg.json           C++ dependencies (Eigen, spdlog, gtest)
 ├── python/
 │   ├── src/quant_finance/   the Python package: wrappers around _core
