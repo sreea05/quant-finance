@@ -13,11 +13,11 @@ repos:
         name: Python format (ruff)
         entry: just py-format-check
         language: system
-        files: ^python/.*\.pyi?$
+        files: ^(python|tools)/.*\.pyi?$
         pass_filenames: false
       - id: py-lint
         name: Python lint (ruff)
         entry: just py-lint-check
         language: system
-        files: ^python/.*\.py$
+        files: ^(python|tools)/.*\.py$
         pass_filenames: false
