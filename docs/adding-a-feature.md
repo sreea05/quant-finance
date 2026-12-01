@@ -62,8 +62,11 @@ just cpp-test-coverage    # must stay at 100%
   }
   ```
 
-  Mark each vector or matrix argument `.noconvert()`, for example
-  `py::arg("rates").noconvert()`.
+  If the function takes or returns vectors or matrices, also
+  `#include <pybind11/eigen.h>` and mark each such argument `.noconvert()`,
+  for example `py::arg("rates").noconvert()`. If it is slow, add
+  `py::call_guard<py::gil_scoped_release>()` so other Python threads keep
+  running. `cpp/bindings/src/example.cpp` does both.
 - **Register it:** in `cpp/bindings/src/root.cpp`, `#include "pricing.hpp"`
   and call `add_pricing(parent);`. In `cpp/bindings/CMakeLists.txt`, add
   `src/pricing.cpp` to `pybind11_add_module(...)`.
@@ -80,7 +83,7 @@ name. How to wrap depends on what is bound:
 |----------------|----------------|---------|
 | Function | A function with type hints and a docstring that calls the binding | `example.scale_matrix` |
 | Class | A class that holds the C++ object, with a typed, documented method for each bound method | `logger.Logger` |
-| Enum | An `enum.IntEnum` with the same names and values, converted when calling C++ | `logger.Level` |
+| Enum | An `enum.IntEnum` with the same names and values, converted when calling C++, and a test that they match | `logger.Level`, `test_level_mirrors_the_cpp_enum` |
 | Constant | Re-exported by the package and listed in `python/docs/api.rst` | `__version__` |
 
 Create `python/src/quant_finance/pricing.py`:
@@ -134,7 +137,7 @@ Commit in three parts, so that every commit passes the checks:
 | The docs and changelog | 6 | `docs: Document pricing.intrinsic_value` |
 
 The binding and its wrapper must be in the same commit:
-`tests/unit/test_bindings.py` fails if a binding has no wrapper.
+`python/tests/unit/test_bindings.py` fails if a binding has no wrapper.
 
 Then run `just check` and open a pull request
 ([CONTRIBUTING.md](../CONTRIBUTING.md#making-a-change)).
