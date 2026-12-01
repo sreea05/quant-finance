@@ -186,11 +186,11 @@ cpp-package:
 
 # The wheel runs on this machine's Python (the venv's) and on Linux systems at
 # least as new as this one. Portable wheels, for older Linux systems
-# (manylinux) and every supported Python version, are built by cibuildwheel in
-# Docker: CI does it in .github/workflows/wheels.yml, configured by
-# [tool.cibuildwheel] in python/pyproject.toml. To build them here, from the
-# repository root (writes wheelhouse/):
-#     uvx cibuildwheel@<the version in wheels.yml> python
+# (manylinux) and every supported Python version, can be built with
+# cibuildwheel in Docker, configured by [tool.cibuildwheel] in
+# python/pyproject.toml. Nothing runs it; to build them, from the repository
+# root (writes wheelhouse/; last used with cibuildwheel 4.3.5):
+#     uvx cibuildwheel python
 [doc("Build a Python wheel for this machine into python/dist/")]
 [group("packages")]
 py-build-pkg:
