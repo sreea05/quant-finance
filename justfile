@@ -184,16 +184,18 @@ cpp-package:
         "$tmp/build/$config/test_package"
     done
 
-# Build a Python wheel for this machine into python/dist/
+# The wheel runs on this machine's Python (the venv's) and on Linux systems at
+# least as new as this one. Portable wheels, for older Linux systems
+# (manylinux) and every supported Python version, are built by cibuildwheel in
+# Docker: CI does it in .github/workflows/wheels.yml, configured by
+# [tool.cibuildwheel] in python/pyproject.toml. To build them here, from the
+# repository root (writes wheelhouse/):
+#     uvx cibuildwheel@<the version in wheels.yml> python
+[doc("Build a Python wheel for this machine into python/dist/")]
 [group("packages")]
 py-build-pkg:
     rm -rf {{ py_dir }}/dist
     cd {{ py_dir }} && uv build --wheel --python .venv/bin/python
-
-# Build portable manylinux wheels with cibuildwheel into wheelhouse/ (needs Docker)
-[group("packages")]
-py-build-wheels *args:
-    uvx cibuildwheel@4.3.5 {{ args }} {{ py_dir }}
 
 # git clean -X also deletes files ignored by your global git ignore file.
 [doc("Delete everything .gitignore lists (run `just install` afterwards)")]

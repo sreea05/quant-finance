@@ -110,7 +110,7 @@ commit. To fix a single failure, run its own command.
 | Docs build without warnings | `just cpp-docs`, `just py-docs` | |
 
 Compiler warnings are also errors in every `just` build and in `ci.yml`. Wheel
-builds (`just py-build-pkg`, `just py-build-wheels`, `wheels.yml`) keep them as
+builds (`just py-build-pkg`, `wheels.yml`) keep them as
 warnings, so a newer compiler cannot break a package build.
 
 ## CI
@@ -155,6 +155,6 @@ C++ builds use the CMake presets in `cpp/CMakePresets.json`. Each writes to
 | **pybind11-stubgen** | Generates Python type hints (`.pyi`) for the C++ module, on every C++ build | `cpp/bindings/CMakeLists.txt` |
 | **Doxygen**, **Sphinx** | API documentation (C++, Python) | `cpp/docs/Doxyfile`, `python/docs/` |
 | **pre-commit** | Checks formatting and lint on every `git commit` | `.pre-commit-config.yaml` |
-| **cibuildwheel** | Builds portable Linux wheels (manylinux) | `python/pyproject.toml` |
+| **cibuildwheel** | Builds portable Linux wheels (manylinux) in CI (`wheels.yml`) | `python/pyproject.toml` |
 | **GitHub Actions** | CI: checks, tests, wheel builds, docs builds | `.github/workflows/` |
 | **Dependabot** | Opens weekly PRs to update Actions and Python packages | `.github/dependabot.yml` |

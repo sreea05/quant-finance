@@ -7,7 +7,6 @@ else.
 | Package | Command | Output |
 |---------|---------|--------|
 | Python wheel for this machine | `just py-build-pkg` | `python/dist/` |
-| Portable Python wheels (manylinux, x86_64 and aarch64) | `just py-build-wheels` (needs Docker) | `wheelhouse/` |
 | C++ zip for another CMake project | `just cpp-package` | `cpp/dist/quant_finance-<version>-linux-<arch>.zip` |
 
 ## Python
