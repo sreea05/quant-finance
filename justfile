@@ -6,11 +6,11 @@ venv_bin := justfile_directory() / py_dir / ".venv" / "bin"
 cmake_exe := venv_bin / "cmake"
 ctest_exe := venv_bin / "ctest"
 
-# List available recipes
+# List the recipes
 default:
     @"{{ just_executable() }}" --justfile "{{ justfile() }}" --list --unsorted
 
-# Install all dependencies (uses $VCPKG_ROOT/vcpkg, never a vcpkg found on PATH)
+# Install the Python tools and C++ libraries (uses $VCPKG_ROOT/vcpkg)
 [group("setup")]
 install:
     cd {{ py_dir }} && uv sync --locked
@@ -18,7 +18,7 @@ install:
     uv run --project {{ py_dir }} pre-commit install
     @echo "Installed: {{ py_dir }}/.venv/ (Python and dev tools), {{ cpp_dir }}/vcpkg_installed/ (C++ libraries)"
 
-# Build the C++ library, its tests and the Python extension (preset: release, debug, asan or tsan)
+# Build the C++ library, tests and Python extension (preset: release, debug, asan or tsan)
 [group("build and test")]
 cpp-build preset="release":
     cd {{ cpp_dir }} && "{{ cmake_exe }}" --preset {{ preset }}
@@ -27,13 +27,12 @@ cpp-build preset="release":
     @if grep -q '^QF_BUILD_BINDINGS:BOOL=ON' {{ cpp_dir }}/build/{{ preset }}/CMakeCache.txt; then \
         echo "Python extension and type stubs: {{ py_dir }}/src/quant_finance/"; fi
 
-# Writes the results to cpp/build/<preset>/test-results/<all|unit|integration>
-# .xml and .html; the HTML is written even when tests fail.
-[doc("Build, then run the C++ tests (preset: release, debug, asan or tsan; kind: unit, integration or both)")]
+# Build and run the C++ tests (preset: release, debug, asan or tsan; kind: unit or integration)
 [group("build and test")]
 cpp-test preset="release" kind="": (cpp-build preset)
     #!/usr/bin/env bash
     set -euo pipefail
+    # The HTML report is written even when tests fail.
     cd {{ cpp_dir }}
     results=build/{{ preset }}/test-results/{{ if kind == "" { "all" } else { kind } }}
     rm -f "$results.xml" "$results.html"
@@ -48,13 +47,12 @@ cpp-test preset="release" kind="": (cpp-build preset)
     fi
     exit "$status"
 
-# The report is written, and its location printed, even when coverage is below
-# 100%, which is when you need it.
-[doc("Run C++ tests with coverage report (output: cpp/coverage/html/)")]
+# Run the C++ tests with a coverage report (coverage must be 100%)
 [group("build and test")]
 cpp-test-coverage: (cpp-build "debug")
     #!/usr/bin/env bash
     set -euo pipefail
+    # The report is written even when coverage is below 100%.
     cd {{ cpp_dir }}
     find build/debug -name '*.gcda' -delete
     "{{ ctest_exe }}" --preset debug --output-junit test-results/all.xml
@@ -68,13 +66,12 @@ cpp-test-coverage: (cpp-build "debug")
     echo "Coverage report: {{ cpp_dir }}/coverage/html/index.html"
     exit "$status"
 
-# Writes the results to python/test-results/<all|unit|integration>.xml and
-# .html; the HTML is written even when tests fail.
-[doc("Build (release), then run the Python tests (kind: unit, integration or both)")]
+# Build (release) and run the Python tests (kind: unit or integration)
 [group("build and test")]
 py-test kind="": (cpp-build "release")
     #!/usr/bin/env bash
     set -euo pipefail
+    # The HTML report is written even when tests fail.
     cd {{ py_dir }}
     results=test-results/{{ if kind == "" { "all" } else { kind } }}
     rm -f "$results.xml" "$results.html"
@@ -88,13 +85,12 @@ py-test kind="": (cpp-build "release")
     fi
     exit "$status"
 
-# The report is written, and its location printed, even when coverage is below
-# 100%, which is when you need it.
-[doc("Run Python tests with coverage (output: python/coverage/html/)")]
+# Run the Python tests with a coverage report (coverage must be 100%)
 [group("build and test")]
 py-test-coverage: (cpp-build "release")
     #!/usr/bin/env bash
     set -euo pipefail
+    # The report is written even when coverage is below 100%.
     cd {{ py_dir }}
     rm -rf coverage/html
     status=0
@@ -105,63 +101,63 @@ py-test-coverage: (cpp-build "release")
     fi
     exit "$status"
 
-# The debug build (coverage) runs before the release build, so the Python
-# tests use the release extension.
+# Coverage (a debug build) runs before the release build, so the Python tests
+# use the release extension.
 [doc("Run every check CI runs; do this before opening a pull request")]
 [group("checks")]
 check: cpp-format-check py-format-check py-lint-check py-type-check cpp-test-coverage cpp-test cpp-tidy py-stubs-check py-test py-test-coverage cpp-package (cpp-test "asan") (cpp-test "tsan") cpp-docs py-docs
 
-# Format C++ code (clang-format)
+# Format the C++ code (clang-format)
 [group("checks")]
 cpp-format:
     "{{ venv_bin }}/clang-format" -i -style=file:{{ cpp_dir }}/.clang-format \
         $(git ls-files '{{ cpp_dir }}/*.cpp' '{{ cpp_dir }}/*.hpp')
 
-# Check C++ formatting (clang-format)
+# Check the C++ formatting (clang-format)
 [group("checks")]
 cpp-format-check:
     "{{ venv_bin }}/clang-format" --dry-run --Werror -style=file:{{ cpp_dir }}/.clang-format \
         $(git ls-files '{{ cpp_dir }}/*.cpp' '{{ cpp_dir }}/*.hpp')
 
-# Run clang-tidy on all C++ sources (uses the release compile_commands.json)
+# Check the C++ code (clang-tidy)
 [group("checks")]
 cpp-tidy: (cpp-build "release")
     cd {{ cpp_dir }} && "{{ venv_bin }}/clang-tidy" -p build/release --quiet $(git ls-files '*.cpp' ':!:test_package/*')
 
-# Format Python code and sort imports (ruff)
+# Format the Python code and sort imports (ruff)
 [group("checks")]
 py-format:
     cd {{ py_dir }} && uv run ruff check --select I --fix src/ tests/ ../tools/
     cd {{ py_dir }} && uv run ruff format src/ tests/ ../tools/
 
-# Check Python formatting and import order (ruff)
+# Check the Python formatting and import order (ruff)
 [group("checks")]
 py-format-check:
     cd {{ py_dir }} && uv run ruff format --check src/ tests/ ../tools/
     cd {{ py_dir }} && uv run ruff check --select I src/ tests/ ../tools/
 
-# Fix Python lint issues (ruff)
+# Fix Python lint findings (ruff)
 [group("checks")]
 py-lint-fix:
     cd {{ py_dir }} && uv run ruff check --fix src/ tests/ ../tools/
 
-# Check Python linting (ruff)
+# Check the Python code (ruff)
 [group("checks")]
 py-lint-check:
     cd {{ py_dir }} && uv run ruff check src/ tests/ ../tools/
 
-# Run Python type checker (mypy)
+# Check the Python types (mypy)
 [group("checks")]
 py-type-check:
     cd {{ py_dir }} && uv run mypy src/ tests/ ../tools/
 
-# Every C++ build regenerates the stubs (see cpp/bindings/CMakeLists.txt), so
-# they are stale exactly when the build leaves them different from git.
-[doc("Check the committed _core type stubs match the compiled extension")]
+# Check the committed type stubs match the bindings
 [group("checks")]
 py-stubs-check: (cpp-build "release")
     #!/usr/bin/env bash
     set -euo pipefail
+    # Every C++ build regenerates the stubs, so they are out of date exactly
+    # when the build left them different from git.
     changes=$(git status --porcelain -- {{ py_dir }}/src/quant_finance/_core)
     if [[ -n "$changes" ]]; then
         echo "$changes"
@@ -170,34 +166,33 @@ py-stubs-check: (cpp-build "release")
         exit 1
     fi
 
-# Generate C++ API documentation (output: cpp/docs/build/)
+# Build the C++ API docs (Doxygen)
 [group("docs")]
 cpp-docs:
     cd {{ cpp_dir }} && doxygen docs/Doxyfile
     @echo "C++ API docs: {{ cpp_dir }}/docs/build/index.html"
 
-# Generate Python API documentation (output: python/docs/build/)
+# Build the Python API docs (Sphinx)
 [group("docs")]
 py-docs:
     cd {{ py_dir }} && uv run sphinx-build -W --keep-going -b html docs docs/build
     @echo "Python API docs: {{ py_dir }}/docs/build/index.html"
 
-# The package preset builds the library alone in Release and Debug (one
-# multi-config build folder), and CPack zips both (see
-# cpp/cmake/Packaging.cmake). The check then builds cpp/test_package against
-# the unzipped package, in both.
-[doc("Build a C++ package zip for use in another CMake project (cpp/dist/), and check it works")]
+# Build the C++ package zip for other CMake projects, and check it works
 [group("packages")]
 cpp-package:
     #!/usr/bin/env bash
     set -euo pipefail
     cd {{ cpp_dir }}
+    # Build the library alone in Release and Debug, then zip both with CPack
+    # (see cpp/cmake/Packaging.cmake).
     rm -rf dist
     "{{ cmake_exe }}" --preset package
     "{{ cmake_exe }}" --build build/package --config Release
     "{{ cmake_exe }}" --build build/package --config Debug
     "{{ venv_bin }}/cpack" --config build/package/CPackConfig.cmake -C "Release;Debug"
 
+    # Check: build cpp/test_package against the unzipped package, in both.
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
     "{{ cmake_exe }}" -E chdir "$tmp" "{{ cmake_exe }}" -E tar xf "$PWD"/dist/*.zip
@@ -211,25 +206,23 @@ cpp-package:
     done
     echo "C++ package: $(ls {{ cpp_dir }}/dist/*.zip)"
 
-# The wheel runs on this machine's Python (the venv's) and on Linux systems at
-# least as new as this one. Portable wheels, for older Linux systems
-# (manylinux) and every supported Python version, can be built with
-# cibuildwheel in Docker, configured by [tool.cibuildwheel] in
-# python/pyproject.toml. Nothing runs it; to build them, from the repository
-# root (writes wheelhouse/; last used with cibuildwheel 4.3.5):
-#     uvx cibuildwheel python
-#
 # --no-build-isolation builds with python/.venv, so uv.lock pins the build
-# tools (scikit-build-core, pybind11, CMake, Ninja) as it does for the tests.
-[doc("Build a Python wheel for this machine into python/dist/")]
+# tools, as it does for the tests.
+#
+# The wheel works with the venv's Python version, on Linux systems at least as
+# new as this one. For portable (manylinux) wheels, run cibuildwheel from the
+# repository root (needs Docker; configured in python/pyproject.toml; last used
+# with version 4.3.5):
+#     uvx cibuildwheel python
+[doc("Build a Python wheel for this machine")]
 [group("packages")]
 py-package:
     rm -rf {{ py_dir }}/dist
     cd {{ py_dir }} && uv build --wheel --no-build-isolation --python .venv/bin/python
     @echo "Python package: $(ls {{ py_dir }}/dist/*.whl)"
 
-# git clean -X also deletes files ignored by your global git ignore file.
-[doc("Delete everything .gitignore lists (run `just install` afterwards)")]
+# Also deletes files your global git ignore file matches.
+[doc("Delete everything .gitignore lists (then run `just install`)")]
 [group("cleanup")]
 clean:
     git clean -Xdf
