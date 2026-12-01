@@ -51,6 +51,7 @@ through it.
 │   ├── tests/               unit/ and integration/ tests (pytest)
 │   ├── docs/                Sphinx config and api.rst (the list of documented names)
 │   ├── pyproject.toml       Python dependencies, dev tools, packaging
+│   ├── LICENSE              link to ../LICENSE, so the wheel includes it
 │   ├── uv.lock              exact versions of the above (`uv lock` updates it)
 │   └── ruff.toml, mypy.ini  lint and type-check settings
 ├── .github/                 CI workflows, their shared setup action, Dependabot, the ruleset for main
@@ -71,7 +72,8 @@ Created by commands and ignored by git (`just clean` deletes them all; run
 | `cpp/build/<preset>/test-results/`, `python/test-results/` | `just cpp-test`, `just py-test`: test reports |
 | `cpp/coverage/`, `python/coverage/` | `just cpp-test-coverage`, `just py-test-coverage` |
 | `cpp/docs/build/`, `python/docs/build/` | `just cpp-docs`, `just py-docs` |
-| `cpp/dist/`, `python/dist/`, `python/build/`, `wheelhouse/` | the package builds ([packages.md](packages.md)) |
+| `cpp/dist/`, `python/dist/`, `python/build/` | `just cpp-package`, `just py-package` ([packages.md](packages.md)) |
+| `wheelhouse/` | cibuildwheel, if you build portable wheels by hand |
 
 `.gitignore` lists only these, plus tool caches. `just clean` runs
 `git clean -Xdf`, which deletes every file git ignores, including files your
@@ -80,9 +82,10 @@ ignore a file you want to keep.
 
 ## How Python gets the C++ code
 
-Each C++ build (`just cpp-build`, `just cpp-build debug`, or a build
-in VS Code) compiles the extension module `_core` and copies it into
-`python/src/quant_finance/`. Python imports the package from `python/src`:
+Each `release` or `debug` C++ build (`just cpp-build`, `just cpp-build debug`,
+or a build in VS Code) compiles the extension module `_core` and copies it into
+`python/src/quant_finance/`. The sanitizer and package builds have no Python
+module. Python imports the package from `python/src`:
 pytest is set up to do this, and elsewhere you set `PYTHONPATH=src`.
 
 So:
@@ -108,9 +111,10 @@ function's signature and no code. Python itself ignores them.
   `just py-type-check`. In VS Code, hover, autocomplete and go-to-definition
   work on `_core`, and type errors show when you open or save a file
   ([vscode.md](vscode.md)).
-- **How they are made:** every C++ build (`just cpp-build`, the test recipes,
-  or a build in VS Code) runs pybind11-stubgen on the new extension and
-  rewrites them; wheel builds do not. Never edit them by hand.
+- **How they are made:** every `release` or `debug` C++ build
+  (`just cpp-build`, the test recipes, or a build in VS Code) runs
+  pybind11-stubgen on the new extension and rewrites them. Never edit them by
+  hand.
 - **What you do:** when a build changes them, they appear in `git status`;
   commit them with the binding change that caused it. `just py-stubs-check`
   (part of `just check` and CI) fails with `Stubs are out of date` if they

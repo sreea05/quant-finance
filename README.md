@@ -18,7 +18,8 @@ scale_matrix(np.array([[1.0, 2.0], [3.0, 4.0]]), 2.0)   # array([[2., 4.], [6., 
 
 ## Getting started
 
-This project supports **Linux only** (x86_64 and aarch64).
+This project supports **Linux only**. CI builds and tests on x86_64; aarch64
+should work but is not tested.
 
 Install these yourself:
 

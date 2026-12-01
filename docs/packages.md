@@ -11,8 +11,10 @@ else.
 
 ## Python
 
-Supports CPython 3.12–3.14. Install the wheel into any environment that uses
-the same Python version as `python/.venv`:
+The package supports CPython 3.12–3.14, but each wheel is for one Python
+version. `just py-package` builds one for `python/.venv`'s version (3.13), and
+it works on this machine and on Linux systems at least as new. Install it into
+any environment with that Python version:
 
 ```bash
 just py-package
@@ -60,5 +62,6 @@ zip was built with (`USAGE.txt` names it).
 **How it is built:** `just cpp-package` uses the `package` preset in
 `cpp/CMakePresets.json` to build the library alone (no tests, no Python
 module, no coverage) in Release and Debug, in one multi-config build folder,
-and zips both with CPack (`cpp/cmake/Packaging.cmake`). Then it checks the zip by building
-`cpp/test_package/` against the unzipped files, in Release and in Debug.
+and zips both with CPack (`cpp/cmake/Packaging.cmake`). Then it checks the
+zip by building `cpp/test_package/` against the unzipped files, in Release and
+in Debug.

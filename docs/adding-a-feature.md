@@ -28,7 +28,8 @@ Throw `std::invalid_argument` for invalid inputs; Python users get a
 - Compare results with `EXPECT_NEAR` against reference values from a trusted
   source, noted in a comment, and test every error case.
 - Tests that combine several features (for example, building a curve and then
-  pricing with it) go in `cpp/lib/tests/integration/` instead.
+  pricing with it) go in `cpp/lib/tests/integration/` instead, added to
+  `add_executable(integration_tests ...)` in its `CMakeLists.txt`.
 
 ```bash
 just cpp-test

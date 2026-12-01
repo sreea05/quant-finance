@@ -64,9 +64,9 @@ and log out and back in.
 
 ## Building
 
-Either run `just cpp-build debug` / `just cpp-build` (release) in the terminal, or
-use CMake Tools: pick the `debug` or `release` preset in the status bar, then
-click **Build** (or press F7).
+Either run `just cpp-build debug` or `just cpp-build` (release) in the
+terminal, or use CMake Tools: pick the `debug` or `release` preset in the
+status bar, then click **Build** (or press F7).
 
 Building also updates the extension that Python imports; see
 [How Python gets the C++ code](architecture.md#how-python-gets-the-c-code).
@@ -88,8 +88,8 @@ TestMate lists the test executables it finds under
 ```
 
 - **Nothing listed?** Tests appear only after a build. Run
-  `just cpp-build debug` (or `just cpp-build` for release); TestMate notices new executables
-  automatically.
+  `just cpp-build debug` (or `just cpp-build` for release); TestMate notices
+  new executables automatically.
 - **Run** a test, suite or executable with the ▷ button, or right-click → **Run
   Test**. TestMate runs the executable directly; it does not rebuild first, so
   build after editing code.
