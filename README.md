@@ -26,7 +26,8 @@ Install these yourself:
 - git, curl, zip, unzip and tar (needed by vcpkg)
 - [uv](https://docs.astral.sh/uv/)
 - [just](https://github.com/casey/just#installation)
-- Doxygen and Graphviz (`sudo apt install doxygen graphviz` on Debian/Ubuntu)
+- Doxygen and Graphviz, for the API docs (`sudo apt install doxygen graphviz`
+  on Debian/Ubuntu)
 
 Everything else (CMake, Ninja, clang-format, pytest, …) is installed for you
 into `python/.venv`.
@@ -44,7 +45,7 @@ just install
 just cpp-test
 just py-test
 
-# 3. Try it
+# 3. Try it: a Python prompt where `import quant_finance` works
 cd python && PYTHONPATH=src uv run python
 ```
 

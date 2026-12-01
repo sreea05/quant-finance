@@ -1,7 +1,7 @@
 Quant Finance (Python)
 ======================
 
-A C++ library exposed to Python via pybind11.
+A quantitative finance library written in C++, usable from Python.
 
 .. toctree::
    :maxdepth: 2

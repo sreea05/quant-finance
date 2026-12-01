@@ -30,7 +30,8 @@ through it.
 ├── docs/                    these guides
 ├── tools/
 │   ├── install-vcpkg.sh     installs vcpkg at the pinned version
-│   └── test_report.py       turns the C++ and Python test results into an HTML report
+│   ├── test_report.py       turns the C++ and Python test results into an HTML report
+│   └── ruff.toml            applies python/ruff.toml to tools/
 ├── cpp/
 │   ├── lib/
 │   │   ├── inc/quant_finance/   public headers
@@ -53,6 +54,7 @@ through it.
 │   ├── pyproject.toml       Python dependencies, dev tools, packaging
 │   ├── LICENSE              link to ../LICENSE, so the wheel includes it
 │   ├── uv.lock              exact versions of the above (`uv lock` updates it)
+│   ├── .python-version      the default Python version (used unless a version is asked for)
 │   └── ruff.toml, mypy.ini  lint and type-check settings
 ├── .github/                 CI workflows, their shared setup action, Dependabot, the ruleset for main
 ├── .vscode/                 editor settings and tasks (see vscode.md)
@@ -69,7 +71,7 @@ Created by commands and ignored by git (`just clean` deletes them all; run
 | `cpp/vcpkg_installed/` | `just install`: the C++ libraries |
 | `cpp/build/<preset>/` | C++ builds |
 | `python/src/quant_finance/_core.*.so` | C++ builds: the compiled extension Python imports |
-| `cpp/build/<preset>/test-results/`, `python/test-results/` | `just cpp-test`, `just py-test`: test reports |
+| `cpp/build/<preset>/test-results/`, `python/test-results/` | The test recipes: test reports |
 | `cpp/coverage/`, `python/coverage/` | `just cpp-test-coverage`, `just py-test-coverage` |
 | `cpp/docs/build/`, `python/docs/build/` | `just cpp-docs`, `just py-docs` |
 | `cpp/dist/`, `python/dist/`, `python/build/` | `just cpp-package`, `just py-package` ([packages.md](packages.md)) |

@@ -106,8 +106,8 @@ the editor.
 
 Listed under `tests/unit` and `tests/integration`. They import the compiled
 extension, so **build first**. Otherwise discovery fails with
-`ImportError: cannot import name 'example' from 'quant_finance._core'`. After building,
-click **Refresh Tests** in the panel.
+`ImportError: cannot import name 'example' from 'quant_finance._core'`. After
+building, click **Refresh Tests** in the panel.
 
 Run and debug them with the ▷ button or right-click, as for C++ tests.
 Debugging here debugs the Python code only; for the C++ underneath, see below.
