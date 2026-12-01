@@ -377,6 +377,17 @@ wheels = [
 ]
 
 [[package]]
+name = "junit2html"
+version = "31.1.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jinja2" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/38/ef/fba274602d36b6c8c330cbd0c9caa1435c6c15ecdbebfa910495bcecdbc2/junit2html-31.1.4-py3-none-any.whl", hash = "sha256:dfd100dfdc0ee91e1ffbd1774669b209dec115b285e06af9e31d8743db8931e6", size = 22947, upload-time = "2026-06-11T16:50:31.985Z" },
+]
+
+[[package]]
 name = "librt"
 version = "0.9.0"
 source = { registry = "https://pypi.org/simple" }
@@ -915,6 +926,7 @@ dev = [
     { name = "clang-tidy" },
     { name = "cmake" },
     { name = "gcovr" },
+    { name = "junit2html" },
     { name = "mypy" },
     { name = "ninja" },
     { name = "pre-commit" },
@@ -936,6 +948,7 @@ dev = [
     { name = "clang-tidy", specifier = "==22.1.8" },
     { name = "cmake", specifier = "==4.2.3" },
     { name = "gcovr", specifier = "==8.6" },
+    { name = "junit2html", specifier = "==31.1.4" },
     { name = "mypy", specifier = "==1.19.1" },
     { name = "ninja", specifier = "==1.13.0" },
     { name = "pre-commit", specifier = "==4.7.0" },
