@@ -72,12 +72,12 @@ Only add versions that are at least two weeks old.
    and link its target to `quant_finance`: `PUBLIC` if its headers appear in
    our public headers, otherwise `PRIVATE`. (vcpkg prints both lines when it
    installs the library.)
-4. Add `find_dependency(<Package> CONFIG)` to
+4. Add `find_dependency(<Package> @<Package>_VERSION@ EXACT CONFIG)` to
    `cpp/cmake/quant_financeConfig.cmake.in`, even for a `PRIVATE` library:
    `quant_finance` is a static library, so projects that use it link its
-   dependencies too.
-5. Run `just cpp-package` to check that the C++ package zip still works; it
-   bundles the new library automatically.
+   dependencies too, at the version it was built against. List it in
+   `cpp/cmake/USAGE.txt.in` too.
+5. Run `just cpp-package` to check that the C++ package zip still works.
 
 **A Python package** (from `python/`; commit both files it changes,
 `pyproject.toml` and `uv.lock`):
@@ -134,13 +134,14 @@ C++ builds use the CMake presets in `cpp/CMakePresets.json`. Each writes to
 | `release` | Normal development and tests |
 | `debug` | Debugging and coverage |
 | `asan` / `tsan` | Sanitizer runs (C++ only, no Python module) |
+| `package` | The C++ package zip (`just cpp-package`): the library alone, Release and Debug in one folder (Ninja Multi-Config) |
 
 ## Tools
 
 | Tool | What it does here | Configured in |
 |------|-------------------|---------------|
 | **CMake** + Ninja | Builds the C++ library, tests and Python extension | `cpp/CMakeLists.txt`, `cpp/CMakePresets.json` |
-| **CPack** | Builds the C++ package zip, with the libraries it needs from vcpkg | `cpp/cmake/Packaging.cmake`, `cpp/cmake/PackageDependencies.cmake` |
+| **CPack** | Builds the C++ package zip from the Release and Debug builds | `cpp/cmake/Packaging.cmake` |
 | **vcpkg** | Downloads and builds the C++ libraries (Eigen, spdlog, gtest) | `cpp/vcpkg.json` |
 | **uv** | Creates `python/.venv` with Python and every dev tool | `python/pyproject.toml`, `python/uv.lock` |
 | **pybind11** | Turns the C++ library into the Python module `quant_finance._core` | `cpp/bindings/` |

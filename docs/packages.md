@@ -26,25 +26,36 @@ being copied.
 
 ## C++
 
-`just cpp-package` builds one zip that another CMake project can use on its
-own. It holds quant_finance (headers, static library, CMake config) and the
-libraries it needs: Eigen, spdlog and fmt, in release and debug builds. Give
-the zip to whoever needs it; `USAGE.txt` inside repeats the steps below.
+`just cpp-package` builds a zip for another CMake project: quant_finance's
+headers, its static library in Release and Debug builds
+(`libquant_finance.a`, `libquant_financed.a`) and its CMake config, in one
+folder. Give the zip to whoever needs it; `USAGE.txt` inside repeats the
+steps below.
 
-To use it, unzip it anywhere, add the unzipped folder to `CMAKE_PREFIX_PATH`
-(for example `-DCMAKE_PREFIX_PATH=/path/to/quant_finance-0.1.0-linux-x86_64`),
-then:
+**The other project provides the dependencies**, as is usual for C++
+libraries: Eigen, spdlog and fmt, at exactly the versions quant_finance was
+built against (`USAGE.txt` lists them, with the vcpkg baseline that gives
+them). quant_finance is a static library whose public API uses Eigen types,
+so other versions could compile but misbehave; its CMake config therefore
+asks for the exact versions, and a mismatch fails when the other project
+runs CMake.
+
+To use the zip, unzip it anywhere, add the unzipped folder to
+`CMAKE_PREFIX_PATH` (for example
+`-DCMAKE_PREFIX_PATH=/path/to/quant_finance-0.1.0-linux-x86_64`), then:
 
 ```cmake
 find_package(quant_finance CONFIG REQUIRED)
 target_link_libraries(my_app PRIVATE quant_finance::quant_finance)
 ```
 
-The other project needs C++20, the same Linux architecture, and a GCC or
-Clang whose standard library is the same as or newer than the one the zip was
-built with (`USAGE.txt` names it).
+CMake uses the Debug library for Debug builds and the Release library for
+the others. The other project needs C++20, the same Linux architecture, and a
+GCC or Clang whose standard library is the same as or newer than the one the
+zip was built with (`USAGE.txt` names it).
 
-CPack builds the zip (`cpp/cmake/Packaging.cmake`). Then `just cpp-package`
-checks it: it unzips it into an empty folder and builds `cpp/test_package/`
-against those files alone, failing if any package is found elsewhere on the
-machine.
+**How it is built:** `just cpp-package` uses the `package` preset in
+`cpp/CMakePresets.json` to build the library alone (no tests, no Python
+module, no coverage) in Release and Debug, in one multi-config build folder,
+and zips both with CPack (`cpp/cmake/Packaging.cmake`). Then it checks the zip by building
+`cpp/test_package/` against the unzipped files, in Release and in Debug.

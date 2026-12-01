@@ -1,9 +1,21 @@
-quant_finance @PROJECT_VERSION@ for Linux @CMAKE_SYSTEM_PROCESSOR@, built with @CMAKE_CXX_COMPILER_ID@ @CMAKE_CXX_COMPILER_VERSION@.
+quant_finance @PROJECT_VERSION@ for Linux @CMAKE_SYSTEM_PROCESSOR@, built with @CMAKE_CXX_COMPILER_ID@ @CMAKE_CXX_COMPILER_VERSION@ (C++20).
+
+It contains Release and Debug builds; CMake uses the one matching your build
+type (RelWithDebInfo and MinSizeRel use Release).
+
+Your project must provide exactly these versions, which quant_finance was
+built against:
+
+    Eigen3 @Eigen3_VERSION@
+    spdlog @spdlog_VERSION@
+    fmt    @fmt_VERSION@
+
+With vcpkg, set "builtin-baseline": "@QF_VCPKG_BASELINE@" in your
+vcpkg.json and depend on "eigen3" and "spdlog" (fmt comes with spdlog).
 
 Add this folder to CMAKE_PREFIX_PATH, then in your CMakeLists.txt:
 
     find_package(quant_finance CONFIG REQUIRED)
     target_link_libraries(my_app PRIVATE quant_finance::quant_finance)
 
-Your project needs C++20. Eigen, spdlog and fmt are included (licences
-under share/<name>/copyright); quant_finance's licence is LICENSE.
+quant_finance's licence is LICENSE.
