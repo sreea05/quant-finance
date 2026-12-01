@@ -47,12 +47,16 @@ The tags used in this repository:
 For anything else, see the
 [Doxygen command reference](https://www.doxygen.nl/manual/commands.html).
 
+**Two things the build does not check.** A symbol is listed in the docs only
+through its group or its namespace, and if it is in neither, it is left out
+**without a warning**. So do both:
+
 **Groups.** Put each public symbol in one of these groups with `@ingroup`:
 `qf_classes`, `qf_functions` or `qf_types`. They are defined in
 `cpp/lib/inc/quant_finance/groups.hpp`; add a `@defgroup` there for a new one.
 
 **Namespaces.** Document a new namespace once, in its main header. Otherwise
-`@ref` links to it fail:
+it has no page, and its members are listed only in their groups:
 
 ```cpp
 /// @brief Option pricing.

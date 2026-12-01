@@ -11,8 +11,11 @@ Read [architecture.md](architecture.md) first. Every step follows the rules in
 ## 1. Write the C++ function
 
 - **Header:** `cpp/lib/inc/quant_finance/pricing/intrinsic_value.hpp`. Declare
-  the function in `namespace qf::pricing`, with a Doxygen comment
-  ([writing-docs.md](writing-docs.md#c-doxygen)).
+  the function in `namespace qf::pricing`, with a Doxygen comment that puts it
+  in a group (`@ingroup qf_functions`). `pricing` is a new namespace, so also
+  document the namespace itself, once
+  ([how](writing-docs.md#c-doxygen)): without that, the function is missing
+  from its namespace's page, and the docs build does not warn.
 - **Source:** `cpp/lib/src/pricing/intrinsic_value.cpp`. Add it to the
   `add_library(quant_finance ...)` list in `cpp/lib/CMakeLists.txt`.
 
