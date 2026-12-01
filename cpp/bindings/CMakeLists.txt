@@ -15,8 +15,7 @@ find_package(pybind11 CONFIG REQUIRED)
 
 pybind11_add_module(
     _core
-    main.cpp
-    src/root.cpp
+    src/main.cpp
     src/example.cpp
     src/logger.cpp
 )

@@ -5,7 +5,7 @@
 #include <pybind11/stl.h>
 #include <quant_finance/logger.hpp>
 
-#include "logger.hpp"
+#include "bindings.hpp"
 
 void add_logger(py::module_& parent)
 {
