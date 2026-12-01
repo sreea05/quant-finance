@@ -191,11 +191,14 @@ cpp-package:
 # python/pyproject.toml. Nothing runs it; to build them, from the repository
 # root (writes wheelhouse/; last used with cibuildwheel 4.3.5):
 #     uvx cibuildwheel python
+#
+# --no-build-isolation builds with python/.venv, so uv.lock pins the build
+# tools (scikit-build-core, pybind11, CMake, Ninja) as it does for the tests.
 [doc("Build a Python wheel for this machine into python/dist/")]
 [group("packages")]
 py-package:
     rm -rf {{ py_dir }}/dist
-    cd {{ py_dir }} && uv build --wheel --python .venv/bin/python
+    cd {{ py_dir }} && uv build --wheel --no-build-isolation --python .venv/bin/python
 
 # git clean -X also deletes files ignored by your global git ignore file.
 [doc("Delete everything .gitignore lists (run `just install` afterwards)")]
