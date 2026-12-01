@@ -97,7 +97,7 @@ commit. To fix a single failure, run its own command.
 | C++ formatting | `just cpp-format-check` (fix: `just cpp-format`) | ✓ |
 | Python formatting | `just py-format-check` (fix: `just py-format`) | ✓ |
 | Python lint | `just py-lint-check` (fix: `just py-lint-fix`) | ✓ |
-| Python types | `just py-typecheck` | |
+| Python types | `just py-type-check` | |
 | C++ static analysis | `just cpp-tidy` | |
 | Type stubs up to date | `just py-stubs-check` (fix: `just py-stubs`) | |
 | C++ tests | `just cpp-test` | |
