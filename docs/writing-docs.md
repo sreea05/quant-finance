@@ -53,7 +53,7 @@ through its group or its namespace, and if it is in neither, it is left out
 
 **Groups.** Put each public symbol in one of these groups with `@ingroup`:
 `qf_classes`, `qf_functions` or `qf_types`. They are defined in
-`cpp/lib/inc/quant_finance/groups.hpp`; add a `@defgroup` there for a new one.
+`cpp/docs/groups.dox`; add a `@defgroup` there for a new one.
 
 **Namespaces.** Document a new namespace once, in its main header. Otherwise
 it has no page, and its members are listed only in their groups:
