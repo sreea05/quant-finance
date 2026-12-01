@@ -41,14 +41,14 @@ just cpp-test-coverage    # must stay at 100%
 
 ## 3. Expose it to Python
 
-- **Header:** `cpp/bindings/inc/pricing.hpp`, declaring
-  `void add_pricing(py::module_& parent);`. Copy `cpp/bindings/inc/example.hpp`.
+- **Declare it:** add `void add_pricing(py::module_& parent);` to
+  `cpp/bindings/inc/bindings.hpp`.
 - **Binding:** `cpp/bindings/src/pricing.cpp`:
 
   ```cpp
   #include <quant_finance/pricing/intrinsic_value.hpp>
 
-  #include "pricing.hpp"
+  #include "bindings.hpp"
 
   void add_pricing(py::module_& parent)
   {
@@ -67,9 +67,9 @@ just cpp-test-coverage    # must stay at 100%
   for example `py::arg("rates").noconvert()`. If it is slow, add
   `py::call_guard<py::gil_scoped_release>()` so other Python threads keep
   running. `cpp/bindings/src/example.cpp` does both.
-- **Register it:** in `cpp/bindings/src/root.cpp`, `#include "pricing.hpp"`
-  and call `add_pricing(parent);`. In `cpp/bindings/CMakeLists.txt`, add
-  `src/pricing.cpp` to `pybind11_add_module(...)`.
+- **Register it:** call `add_pricing(m);` in `cpp/bindings/src/main.cpp`, and
+  add `src/pricing.cpp` to `pybind11_add_module(...)` in
+  `cpp/bindings/CMakeLists.txt`.
 - **Type stubs:** build (`just cpp-build`); it regenerates
   `python/src/quant_finance/_core/pricing.pyi`. Commit it
   ([what it is](architecture.md#type-stubs)).
