@@ -1,9 +1,11 @@
 [project]
 name = "quant_finance"
 dynamic = ["version"]
-description = "A C++ library exposed to Python via pybind11"
+description = "A quantitative finance library written in C++, usable from Python"
 readme = "../README.md"
 license = "MIT"
+# python/LICENSE links to ../LICENSE (a project's files must be inside its folder).
+license-files = ["LICENSE"]
 authors = [
     { name = "sreea05", email = "258596614+sreea05@users.noreply.github.com" }
 ]
@@ -34,7 +36,7 @@ dev = [
 [tool.uv]
 # Do not install the project itself into the venv. An editable scikit-build-core
 # install compiles its own _core into site-packages at `uv sync` time and shadows
-# the extension that `just cpp-build-*` copies into src/, so tests would silently
+# the extension that `just cpp-build` copies into src/, so tests would silently
 # run against a stale build. Development imports resolve via src/ instead.
 package = false
 
@@ -43,6 +45,9 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 
 [tool.scikit-build]
+# Use the defaults of the scikit-build-core version in [build-system], not of
+# whichever newer version is installed.
+minimum-version = "build-system.requires"
 cmake.build-type = "Release"
 cmake.source-dir = "../cpp"
 cmake.define.BUILD_TESTING = "OFF"
@@ -55,8 +60,9 @@ build-dir = "build/release"
 wheel.packages = []
 
 # The version is defined once, in project(VERSION ...) in cpp/CMakeLists.txt.
-[tool.scikit-build.metadata.version]
+[[tool.dynamic-metadata]]
 provider = "scikit_build_core.metadata.regex"
+field = "version"
 input = "../cpp/CMakeLists.txt"
 regex = 'project\(quant_finance\s+VERSION\s+(?P<value>[0-9]+\.[0-9]+\.[0-9]+)'
 
@@ -64,7 +70,7 @@ regex = 'project\(quant_finance\s+VERSION\s+(?P<value>[0-9]+\.[0-9]+\.[0-9]+)'
 # pip install python/). just py-package does not: it builds with python/.venv,
 # whose versions uv.lock pins.
 [build-system]
-requires = ["scikit-build-core>=0.12", "pybind11>=3"]
+requires = ["scikit-build-core>=1.1", "pybind11>=3"]
 build-backend = "scikit_build_core.build"
 
 # ── Wheels (cibuildwheel) ────────────────────────────────────────────────────
