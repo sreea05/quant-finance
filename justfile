@@ -193,7 +193,7 @@ cpp-package:
 #     uvx cibuildwheel python
 [doc("Build a Python wheel for this machine into python/dist/")]
 [group("packages")]
-py-build-pkg:
+py-package:
     rm -rf {{ py_dir }}/dist
     cd {{ py_dir }} && uv build --wheel --python .venv/bin/python
 
