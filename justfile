@@ -56,6 +56,10 @@ cpp-test-coverage: (cpp-test "debug")
     set -euo pipefail
     # The report is written even when coverage is below 100%.
     cd {{ cpp_dir }}
+    # Delete the objects and coverage notes of deleted sources, which gcovr
+    # would otherwise report as uncovered.
+    "{{ venv_bin }}/ninja" -C build/debug -t cleandead >/dev/null
+    find build/debug -name '*.gcno' | while read -r f; do [[ -f "${f%.gcno}.o" ]] || rm -f "$f"; done
     rm -rf coverage/html && mkdir -p coverage/html
     status=0
     "{{ venv_bin }}/gcovr" --config gcovr/gcovr.cfg --root . --filter 'lib/src/' --filter 'lib/inc/' \
