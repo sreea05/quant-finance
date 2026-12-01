@@ -165,9 +165,8 @@ py-build-pkg:
 py-build-wheels *args:
     uvx cibuildwheel@4.3.5 {{args}} {{py_dir}}
 
-# Your global git ignore file is not used, so files ignored only there (such
-# as editor or personal files) are kept.
+# git clean -X also deletes files ignored by your global git ignore file.
 [doc("Delete everything .gitignore lists (run `just install` afterwards)")]
 [group("cleanup")]
 clean:
-    git -c core.excludesFile=/dev/null clean -Xdf
+    git clean -Xdf

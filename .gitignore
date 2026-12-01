@@ -1,6 +1,5 @@
 # Everything the build and tools create, and nothing else: `just clean`
-# deletes whatever matches here. Ignore personal files (editor settings,
-# .env, …) in your global git ignore file instead; `just clean` keeps those.
+# deletes whatever matches here, so never add files you want to keep.
 
 # Dependencies (just install)
 /python/.venv/
