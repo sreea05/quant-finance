@@ -2,21 +2,25 @@
 
 A walkthrough, from the C++ function to the pull request. It adds
 `intrinsic_value(spot, strike)` (the intrinsic value of a call option,
-`max(spot - strike, 0)`) to a new area called `pricing`. Replace the names
-with your own.
+`max(spot - strike, 0)`) to a new area called `pricing`, in a new header for
+option payoffs. Replace the names with your own; if the area or the header
+already exists, add to it instead of creating it.
 
 Read [architecture.md](architecture.md) first. Every step follows the rules in
 [CONTRIBUTING.md](../CONTRIBUTING.md#conventions).
 
 ## 1. Write the C++ function
 
-- **Header:** `cpp/lib/inc/quant_finance/pricing/intrinsic_value.hpp`. Declare
-  the function in `namespace qf::pricing`, with a Doxygen comment that puts it
-  in a group (`@ingroup qf_functions`). `pricing` is a new namespace, so also
+Files go in a folder per area, one header per concept
+([rule](../CONTRIBUTING.md#c)).
+
+- **Header:** `cpp/lib/inc/quant_finance/pricing/payoff.hpp`. Declare the
+  function in `namespace qf::pricing`, with a Doxygen comment that puts it in
+  a group (`@ingroup qf_functions`). `pricing` is a new namespace, so also
   document the namespace itself, once
   ([how](writing-docs.md#c-doxygen)): without that, the function is missing
   from its namespace's page, and the docs build does not warn.
-- **Source:** `cpp/lib/src/pricing/intrinsic_value.cpp`. Add it to the
+- **Source:** `cpp/lib/src/pricing/payoff.cpp`. Add it to the
   `add_library(quant_finance ...)` list in `cpp/lib/CMakeLists.txt`.
 
 Throw `std::invalid_argument` for invalid inputs; Python users get a
@@ -26,8 +30,9 @@ Throw `std::invalid_argument` for invalid inputs; Python users get a
 
 ## 2. Test it in C++
 
-- **Test file:** `cpp/lib/tests/unit/test_intrinsic_value.cpp`. Add it to the
-  `add_executable(unit_tests ...)` list in `cpp/lib/tests/unit/CMakeLists.txt`.
+- **Test file:** `cpp/lib/tests/unit/pricing/test_payoff.cpp`. Add
+  `pricing/test_payoff.cpp` to the `add_executable(unit_tests ...)` list in
+  `cpp/lib/tests/unit/CMakeLists.txt`.
 - Compare results with `EXPECT_NEAR` against reference values from a trusted
   source, noted in a comment, and test every error case.
 - Tests that combine several features (for example, building a curve and then
@@ -46,7 +51,7 @@ just cpp-test-coverage    # must stay at 100%
 - **Binding:** `cpp/bindings/src/pricing.cpp`:
 
   ```cpp
-  #include <quant_finance/pricing/intrinsic_value.hpp>
+  #include <quant_finance/pricing/payoff.hpp>
 
   #include "bindings.hpp"
 
