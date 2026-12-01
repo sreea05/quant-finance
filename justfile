@@ -123,24 +123,24 @@ cpp-tidy: (cpp-build "release")
 # Format the Python code and sort imports (ruff)
 [group("checks")]
 py-format:
-    cd {{ py_dir }} && uv run ruff check --select I --fix src/ tests/ ../tools/
-    cd {{ py_dir }} && uv run ruff format src/ tests/ ../tools/
+    cd {{ py_dir }} && uv run ruff check --select I --fix src/ tests/ ../tools/ ../cpp/gdb/
+    cd {{ py_dir }} && uv run ruff format src/ tests/ ../tools/ ../cpp/gdb/
 
 # Check the Python formatting and import order (ruff)
 [group("checks")]
 py-format-check:
-    cd {{ py_dir }} && uv run ruff format --check src/ tests/ ../tools/
-    cd {{ py_dir }} && uv run ruff check --select I src/ tests/ ../tools/
+    cd {{ py_dir }} && uv run ruff format --check src/ tests/ ../tools/ ../cpp/gdb/
+    cd {{ py_dir }} && uv run ruff check --select I src/ tests/ ../tools/ ../cpp/gdb/
 
 # Fix Python lint findings (ruff)
 [group("checks")]
 py-lint-fix:
-    cd {{ py_dir }} && uv run ruff check --fix src/ tests/ ../tools/
+    cd {{ py_dir }} && uv run ruff check --fix src/ tests/ ../tools/ ../cpp/gdb/
 
 # Check the Python code (ruff)
 [group("checks")]
 py-lint-check:
-    cd {{ py_dir }} && uv run ruff check src/ tests/ ../tools/
+    cd {{ py_dir }} && uv run ruff check src/ tests/ ../tools/ ../cpp/gdb/
 
 # Check the Python types (mypy)
 [group("checks")]
