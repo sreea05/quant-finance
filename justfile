@@ -185,13 +185,13 @@ cpp-package: cpp-build
     "$tmp/build/test_package"
     echo "C++ package: {{cpp_dir}}/$zip ($(du -h "$zip" | cut -f1))"
 
-# Build a Python wheel for this machine into python/dist/ (local testing only)
+# Build a Python wheel for this machine into python/dist/
 [group("packages")]
 py-build-pkg:
     rm -rf {{py_dir}}/dist
     cd {{py_dir}} && uv build --wheel --python .venv/bin/python
 
-# Build portable wheels for this platform with cibuildwheel into wheelhouse/ (local testing only)
+# Build portable manylinux wheels with cibuildwheel into wheelhouse/ (needs Docker)
 [group("packages")]
 py-build-wheels *args:
     uvx cibuildwheel@4.3.5 {{args}} {{py_dir}}
