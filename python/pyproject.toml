@@ -19,21 +19,21 @@ dependencies = [
 # versions, so everyone runs the same tools.
 [dependency-groups]
 dev = [
-    "clang-format==22.1.1",
-    "clang-tidy==22.1.8",
-    "cmake==4.2.3",
-    "gcovr==8.6",
-    "mypy==1.19.1",
-    "ninja==1.13.0",
+    "clang-format==23.1.5",
+    "clang-tidy==23.1.4",
+    "cmake==4.4.5",
+    "gcovr==8.8",
+    "mypy==2.4.1",
+    "ninja==1.13.2",
     "pre-commit==4.7.0",
-    "pybind11==3.0.2",
+    "pybind11==3.1.0",
     "pybind11-stubgen==3.0.0",
-    "pytest==9.0.2",
-    "pytest-cov==6.2.1",
-    "ruff==0.15.7",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
     "scikit-build-core==1.1.2",
-    "sphinx==9.1.0",
-    "sphinx-autodoc-typehints==3.9.11",
+    "sphinx==9.1.1",
+    "sphinx-autodoc-typehints==3.17.6",
 ]
 
 [tool.uv]
